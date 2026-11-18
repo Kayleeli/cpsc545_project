@@ -1,0 +1,17 @@
+/.Rproj.user/
+/.Rhistory
+/.RData
+/renv/library/
+/renv/staging/
+/renv/sandbox/
+/data/raw/*
+/data/reference/*
+/data/processed/*
+/data/splits/*
+/results/figures/*
+/results/metrics/*
+/results/tables/*
+/results/models/*
+!.gitkeep
+
+/report/final_report/generated/
