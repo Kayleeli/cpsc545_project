@@ -1,43 +1,52 @@
 
-# Count adjacent nucleotide pairs at each motif position for dinucleotide analysis
-count_dinucleotides <- function(sequences) {
+# Count nucleotide transitions at each motif position
+count_dinucleotide_transitions <- function(sequences) {
 
     bases <- c("A", "C", "G", "T")
 
-    dinucleotides <- paste0(
-        rep(bases, each = 4),
-        rep(bases, times = 4)
-    )
-
-    counts <- matrix(
+    counts <- array(
         0,
-        nrow = 18,
-        ncol = 16,
+        dim = c(18, 4, 4),
         dimnames = list(
             paste0("position_", 1:18),
-            dinucleotides
+            bases,
+            bases
         )
     )
 
     for (sequence in sequences) {
 
+        sequence <- toupper(sequence)
+        check_sequence(sequence)
+
+        if (nchar(sequence) != 19) {
+            stop("All sequences must be 19 bp long.")
+        }
+
         for (i in 1:18) {
 
-            pair <- substr(sequence, i, i + 1)
+            first_base <- substr(sequence, i, i)
+            second_base <- substr(sequence, i + 1, i + 1)
 
-            counts[i, pair] <- counts[i, pair] + 1
+            counts[i, first_base, second_base] <-
+                counts[i, first_base, second_base] + 1
         }
     }
 
     return(counts)
 }
 
-# Convert dinucleotide counts into probabilities
-estimate_dinucleotide_probs <- function(counts, pseudocount = 0.5) {
+# Estimate position-specific conditional dinucleotide probabilities
+estimate_transition_probs <- function(counts, pseudocount = 0.5) {
 
     counts <- counts + pseudocount
 
-    probabilities <- counts / rowSums(counts)
+    totals <- apply(counts, c(1, 2), sum)
+
+    probabilities <- counts / array(
+        totals,
+        dim = dim(counts)
+    )
 
     return(probabilities)
 }
@@ -66,39 +75,71 @@ calculate_background_dinuc <- function(background) {
     return(background_probs)
 }
 
-# Score a sequence using the dinucleotide log-likelihood ratio
-score_dinuc <- function(sequence, dinuc_probs, background_dinuc) {
+# Estimate probabilities of the first nucleotide in a motif
+estimate_initial_probs <- function(sequences, pseudocount = 0.5) {
 
-    sequence <- toupper(sequence)
-    check_sequence(sequence)
+    bases <- c("A", "C", "G", "T")
 
-    if (nchar(sequence) != nrow(dinuc_probs) + 1) {
-        stop("Sequence length must match dinucleotide model length.")
-    }
+    counts <- table(factor(
+        substr(sequences, 1, 1),
+        levels = bases
+    ))
 
-    scores <- numeric(nrow(dinuc_probs))
+    counts <- counts + pseudocount
 
-    for (i in seq_len(nrow(dinuc_probs))) {
+    probabilities <- counts / sum(counts)
 
-        pair <- substr(sequence, i, i + 1)
-
-        motif_prob <- dinuc_probs[i, pair]
-        background_prob <- background_dinuc[pair]
-
-        scores[i] <- log(motif_prob / background_prob)
-    }
-
-    return(sum(scores))
+    return(probabilities)
 }
 
-
-# Scan a sequence using the dinucleotide model
-scan_dinuc <- function(sequence, dinuc_probs, background_dinuc) {
+# Score a sequence using the Markov model
+score_markov <- function(sequence, initial_probs,
+                         transition_probs, background) {
 
     sequence <- toupper(sequence)
     check_sequence(sequence)
 
-    motif_length <- nrow(dinuc_probs) + 1
+    if (nchar(sequence) != dim(transition_probs)[1] + 1) {
+        stop("Sequence length must match Markov model length.")
+    }
+
+    bases <- strsplit(sequence, NULL)[[1]]
+
+    # Calculate probability of the first nucleotide
+    initial_score <- log(
+        unname(initial_probs[bases[1]]) / unname(background[bases[1]])
+    )
+
+    # Calculate conditional transition scores
+    transition_scores <- numeric(dim(transition_probs)[1])
+
+    for (i in seq_len(dim(transition_probs)[1])) {
+
+        current_base <- bases[i]
+        next_base <- bases[i + 1]
+
+        motif_prob <- transition_probs[
+            i, current_base, next_base
+        ]
+
+        background_prob <- unname(background[next_base])
+
+        transition_scores[i] <- log(
+            motif_prob / background_prob
+        )
+    }
+
+    return(initial_score + sum(transition_scores))
+}
+
+# Scan a sequence using the Markov model
+scan_markov <- function(sequence, initial_probs,
+                        transition_probs, background) {
+
+    sequence <- toupper(sequence)
+    check_sequence(sequence)
+
+    motif_length <- dim(transition_probs)[1] + 1
     sequence_length <- nchar(sequence)
 
     if (sequence_length < motif_length) {
@@ -113,18 +154,20 @@ scan_dinuc <- function(sequence, dinuc_probs, background_dinuc) {
 
         window <- substr(sequence, i, i + motif_length - 1)
 
-        forward_score <- score_dinuc(
+        forward_score <- score_markov(
             window,
-            dinuc_probs,
-            background_dinuc
+            initial_probs,
+            transition_probs,
+            background
         )
 
         reverse_window <- reverse_complement(window)
 
-        reverse_score <- score_dinuc(
+        reverse_score <- score_markov(
             reverse_window,
-            dinuc_probs,
-            background_dinuc
+            initial_probs,
+            transition_probs,
+            background
         )
 
         if (forward_score > best_score) {
