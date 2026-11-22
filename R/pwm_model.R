@@ -1,5 +1,5 @@
 
-# score a sequcne under pwm compared to a background distribution
+# score a sequence under pwm compared to a background distribution
 score_pwm <- function(sequence, pwm, background) {
     sequence <- toupper(sequence)
     check_sequence(sequence)
@@ -89,6 +89,65 @@ load_jaspar_pwm <- function(pwm_file, pseudocount = 1) {
     pwm_probs <- pwm_counts / rowSums(pwm_counts)
 
     return(pwm_probs)
+}
+
+# Count motifs in aligned sequences
+count_motifs <- function(sequences) {
+
+    if (length(sequences) == 0) {
+        stop("At least one sequence is required.")
+    }
+
+    bases <- c("A", "C", "G", "T")
+    motif_length <- nchar(sequences[1])
+
+    counts <- matrix(
+        0,
+        nrow = motif_length,
+        ncol = 4,
+        dimnames = list(NULL, bases)
+    )
+
+    for (sequence in sequences) {
+
+        sequence <- toupper(sequence)
+        check_sequence(sequence)
+
+        if (nchar(sequence) != motif_length) {
+            stop("All sequences must have the same length.")
+        }
+
+        for (i in seq_len(motif_length)) {
+            base <- substr(sequence, i, i)
+
+            counts[i, base] <- counts[i, base] + 1
+        }
+    }
+
+    return(counts)
+}
+
+# Estimate probabilities of a PWM from counts
+estimate_pwm_probs <- function(counts, pseudocount = 1) {
+
+    if (pseudocount < 0 || !is.finite(pseudocount)) {
+        stop("Pseudocount must be a non-negative finite number.")
+    }
+
+    if (!is.matrix(counts) || ncol(counts) != 4 ||
+        any(!is.finite(counts)) || any(counts < 0)) {
+        stop("Counts must be a non-negative matrix with four columns.")
+    }
+
+    if (any(rowSums(counts) == 0) && pseudocount == 0) {
+        stop("Cannot estimate probabilities from empty rows without pseudocounts.")
+    }
+
+    counts <- counts + pseudocount
+
+    probabilities <- counts / rowSums(counts)
+
+    return(probabilities)
 }
 
 # Align positive sequences using the reference PWM

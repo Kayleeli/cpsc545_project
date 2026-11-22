@@ -1,0 +1,68 @@
+
+# Train position-specific Markov model using positive training sequences
+
+# Load required functions
+source("R/data_processing.R")
+source("R/sequence_utils.R")
+source("R/dinucleotide_model.R")
+
+# Load configuration
+cfg <- read_config("config/config.yaml")
+
+# Load aligned positive motifs from script 04
+aligned_train <- readRDS(
+    file.path(cfg$paths$models, "aligned_train.rds")
+)
+
+# Extract aligned motifs
+aligned_motifs <- aligned_train$aligned_motif
+
+if (length(aligned_motifs) == 0) {
+    stop("No aligned motifs found.")
+}
+
+# Count nucleotide transitions
+transition_counts <- count_dinucleotide_transitions(
+    aligned_motifs
+)
+
+# Estimate transition probabilities
+transition_probs <- estimate_transition_probs(
+    transition_counts,
+    pseudocount = cfg$dinucleotide_pseudocount
+)
+
+# Estimate initial nucleotide probabilities
+initial_probs <- estimate_initial_probs(
+    aligned_motifs,
+    pseudocount = cfg$dinucleotide_pseudocount
+)
+
+# Create Markov model object
+markov_model <- list(
+    initial_probs = initial_probs,
+    transition_probs = transition_probs,
+    counts = transition_counts,
+    n_training = length(aligned_motifs),
+    motif_length = nchar(aligned_motifs[1])
+)
+
+# Create model output directory
+dir.create(
+    cfg$paths$models,
+    recursive = TRUE,
+    showWarnings = FALSE
+)
+
+# Save trained Markov model
+saveRDS(
+    markov_model,
+    file.path(cfg$paths$models, "dinuc_markov_model.rds")
+)
+
+cat("Markov model training completed successfully.\n")
+cat("Positive sequences:", length(aligned_motifs), "\n")
+cat("Motif length:", markov_model$motif_length, "\n")
+cat("Model saved to:",
+    file.path(cfg$paths$models, "dinuc_markov_model.rds"), "\n")
+
