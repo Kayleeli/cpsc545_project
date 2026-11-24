@@ -18,11 +18,19 @@ Rscript scripts/08_train_bayesian_models.R 10 10
 
 The numbers above are an execution example, not selected parameters. Choose each strength using training CV before using the saved models for final evaluation. The script supports `CTCF_CONFIG`, checks the motif checksum and training membership, and reads only `train.rds`. It saves the PWM and dinucleotide objects under `paths.models/bayesian`, including the prior, strength, background, raw counts and training provenance.
 
-This implements the two model estimators and their scoring. Automatic CV selection and final-test evaluation are separate workflow stages. The existing comparison scripts and their result tables are unchanged.
+To compare both models through training-only CV, run:
+
+```sh
+Rscript scripts/09_compare_bayesian_models_cv.R
+```
+
+This uses the same sample-size-dependent seeds, grouped folds and PRROC metrics as scripts 06 and 07. It refits both models inside every fold for every value in `shrinkage_kappa`; it never loads the full-training model objects from script 08. It writes `bayesian_fold_metrics.csv`, `bayesian_pwm_metrics.csv`, `bayesian_dinucleotide_metrics.csv`, `bayesian_summary.csv` and `bayesian_cv_manifest.json` under `paths.comparison`. These small tables and their manifest can be committed alongside the baseline results. Model RDS files and input datasets stay local.
+
+The grid tables are validation results, not final-test performance or unbiased estimates of a selected winner. Automatic parameter selection, selected-parameter refitting and final-test evaluation remain separate stages. None of the existing comparison tables are overwritten.
 
 ## where the files fit in the dag
 
-Script numbers give execution order, not DAG block numbers. Reusable model definitions live under `R/`; runnable steps live under `scripts/`.
+Script numbers organise the runnable steps, not DAG block numbers. Comparison scripts refit within their folds; they do not depend on full-training fits from earlier scripts. Reusable model definitions live under `R/`; runnable steps live under `scripts/`.
 
 | file | dag block | what it does |
 | --- | --- | --- |
@@ -34,6 +42,7 @@ Script numbers give execution order, not DAG block numbers. Reusable model defin
 | `scripts/06_compare_pwm_dinucmarkov.R` | 3. training and cv | compares pwm and dinucleotide using grouped cv |
 | `scripts/07_combined_evaluation.R` | 3. training and cv | scores mixture weights using grouped cv, not the final test set |
 | `scripts/08_train_bayesian_models.R` | 3. training and cv | trains both bayesian models using supplied strengths |
+| `scripts/09_compare_bayesian_models_cv.R` | 3. training and cv | compares both bayesian models across the strength grid using training-only cv |
 | `R/bayesian_models.R` | shared model code | defines the estimators and batched scoring functions |
 
-For the remaining stages, use names that say what runs: `09_tune_model_parameters_cv.R`, `10_refit_selected_models.R`, `11_evaluate_test_set.R`, and `12_generate_results.R`. These are planned names, not scripts that exist yet. A script should use `cv` only when it actually does cross-validation, and `test_set` only when it performs the frozen final evaluation.
+For the remaining stages, use names that say what runs, such as `10_select_and_refit_models.R`, `11_evaluate_test_set.R`, and `12_generate_results.R`. These are planned names, not scripts that exist yet. A script should use `cv` only when it actually does cross-validation, and `test_set` only when it performs the frozen final evaluation.

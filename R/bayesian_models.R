@@ -55,21 +55,34 @@ fit_bayesian_pwm <- function(sequences, prior, kappa, pseudocount = 1,
     motif_length = nrow(pwm), n_training = length(sequences)), class = "bayesian_pwm")
 }
 
+bayesian_dinucleotide_probabilities <- function(nucleotide_counts, counts, prior, kappa, pseudocount) {
+  bases <- c("A", "C", "G", "T")
+  if (!is.array(counts) || length(dim(counts)) != 3L ||
+      !identical(dim(counts), c(nrow(prior) - 1L, 4L, 4L)) ||
+      !setequal(dimnames(counts)[[2L]], bases) || !setequal(dimnames(counts)[[3L]], bases)) {
+    stop("transition counts must match the prior width and have named acgt axes")
+  }
+  prior <- prior[, bases, drop = FALSE]
+  counts <- counts[, bases, bases, drop = FALSE]
+  initial_counts <- nucleotide_counts[1L, , drop = FALSE]
+  initial <- bayesian_posterior_rows(initial_counts, prior[1L, , drop = FALSE], kappa, pseudocount)
+  rows <- matrix(counts, nrow = dim(counts)[1L] * 4L, ncol = 4L, dimnames = list(NULL, bases))
+  next_prior <- prior[rep(seq.int(2L, nrow(prior)), times = 4L), , drop = FALSE]
+  posterior <- bayesian_posterior_rows(rows, next_prior, kappa, pseudocount)
+  transitions <- array(posterior, dim = dim(counts), dimnames = dimnames(counts))
+  list(initial_probs = setNames(as.numeric(initial[1L, ]), bases), transition_probs = transitions)
+}
+
 # use the next position's prior for every previous-base row
 fit_bayesian_dinucleotide <- function(sequences, prior, kappa, pseudocount = 0.5,
   background = c(A = 0.25, C = 0.25, G = 0.25, T = 0.25)) {
   nucleotide_counts <- bayesian_training_counts(sequences, prior)
   bases <- c("A", "C", "G", "T")
   prior <- prior[, bases, drop = FALSE]
-  initial_counts <- nucleotide_counts[1L, , drop = FALSE]
-  initial <- bayesian_posterior_rows(initial_counts, prior[1L, , drop = FALSE], kappa, pseudocount)
   counts <- count_dinucleotide_transitions(toupper(sequences))
-  rows <- matrix(counts, nrow = dim(counts)[1L] * 4L, ncol = 4L, dimnames = list(NULL, bases))
-  next_prior <- prior[rep(seq.int(2L, nrow(prior)), times = 4L), , drop = FALSE]
-  posterior <- bayesian_posterior_rows(rows, next_prior, kappa, pseudocount)
-  transitions <- array(posterior, dim = dim(counts), dimnames = dimnames(counts))
-  structure(list(initial_probs = setNames(as.numeric(initial[1L, ]), bases),
-    transition_probs = transitions, initial_counts = setNames(as.numeric(initial_counts[1L, ]), bases),
+  probabilities <- bayesian_dinucleotide_probabilities(nucleotide_counts, counts, prior, kappa, pseudocount)
+  structure(list(initial_probs = probabilities$initial_probs, transition_probs = probabilities$transition_probs,
+    initial_counts = setNames(as.numeric(nucleotide_counts[1L, ]), bases),
     counts = counts, prior = prior, kappa = kappa, pseudocount = pseudocount,
     background = bayesian_background(background), motif_length = nrow(prior), n_training = length(sequences)),
     class = "bayesian_dinucleotide")
