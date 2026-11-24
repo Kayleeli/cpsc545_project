@@ -38,12 +38,32 @@ score_bayesian_cv_grid <- function(sequences, models, background, width, batch =
   output
 }
 
+bayesian_manifest_config <- function(cfg, layout = yaml::read_yaml("config/config.yaml")) {
+  portable <- function(path, fallback) {
+    if (!is.character(path) || length(path) != 1L || is.na(path) || !nzchar(path)) {
+      stop("manifest paths need a single non-empty string")
+    }
+    path <- gsub("\\\\", "/", path)
+    if (grepl("^([A-Za-z]:|/|~)|(^|/)\\.\\.(/|$)", path)) {
+      if (is.null(fallback)) stop("add a repository-relative location for this manifest path")
+      return(fallback)
+    }
+    sub("^\\./", "", path)
+  }
+  clean <- cfg
+  for (name in names(clean$paths)) clean$paths[[name]] <- portable(cfg$paths[[name]], layout$paths[[name]])
+  fasta_name <- basename(gsub("\\\\", "/", cfg$genome$fasta))
+  clean$genome$fasta <- portable(cfg$genome$fasta, file.path(clean$paths$reference, fasta_name))
+  clean
+}
+
 run_bayesian_cv <- function(cfg, output_dir = cfg$paths$comparison) {
   started <- proc.time()[["elapsed"]]
   kappas <- unlist(cfg$shrinkage_kappa, use.names = FALSE)
   if (!length(kappas) || !is.numeric(kappas) || any(!is.finite(kappas)) || any(kappas < 0) || anyDuplicated(kappas)) {
     stop("shrinkage_kappa must be a non-empty grid of unique finite non-negative strengths")
   }
+  manifest_config <- bayesian_manifest_config(cfg)
   train_path <- file.path(cfg$paths$splits, "train.rds")
   prior_path <- file.path(cfg$paths$reference, paste0(cfg$jaspar$motif_id, ".jaspar"))
   train <- readRDS(train_path)
@@ -97,7 +117,9 @@ run_bayesian_cv <- function(cfg, output_dir = cfg$paths$comparison) {
   for (name in names(tables)) write.csv(tables[[name]], file.path(output_dir, paste0(name, ".csv")), row.names = FALSE)
   elapsed <- proc.time()[["elapsed"]] - started
   code_files <- sort(list.files("R", pattern = "[.]R$", full.names = TRUE))
-  manifest <- list(stage = "training_cv_only", config = cfg, train_md5 = unname(tools::md5sum(train_path)),
+  manifest <- list(stage = "training_cv_only", config = manifest_config,
+    path_representation = "repository-relative layout; external run locations omitted",
+    train_md5 = unname(tools::md5sum(train_path)),
     prior_md5 = prior_md5, kappa_grid = kappas, collation = Sys.getlocale("LC_COLLATE"),
     seed_formula = "seed + sample_size * 1000 + repetition; fold seed adds 100000",
     model_definition = "posterior means with existing symmetric smoothing plus kappa times normalized jaspar probabilities",

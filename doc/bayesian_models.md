@@ -28,6 +28,8 @@ This uses the same sample-size-dependent seeds, grouped folds and PRROC metrics 
 
 The grid tables are validation results, not final-test performance or unbiased estimates of a selected winner. Automatic parameter selection, selected-parameter refitting and final-test evaluation remain separate stages. None of the existing comparison tables are overwritten.
 
+The manifest records repository-relative locations. External input/output folders are mapped to the repository's configured layout rather than publishing machine-specific paths. Input digests and the original source version still identify the actual run.
+
 ## where the files fit in the dag
 
 Script numbers organise the runnable steps, not DAG block numbers. Comparison scripts refit within their folds; they do not depend on full-training fits from earlier scripts. Reusable model definitions live under `R/`; runnable steps live under `scripts/`.

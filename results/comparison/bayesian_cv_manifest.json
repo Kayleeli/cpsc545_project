@@ -1,5 +1,6 @@
 {
   "stage": "training_cv_only",
+  "path_representation": "repository-relative layout; external run locations omitted",
   "config": {
     "encode": {
       "experiment": "ENCSR000DWE",
@@ -72,14 +73,14 @@
     },
     "paths": {
       "raw": "data/raw",
-      "reference": "C:/Users/kli/Desktop/cpsc545_project/data/reference",
+      "reference": "data/reference",
       "processed": "data/processed",
-      "splits": "C:/Users/kli/Desktop/cpsc545_project/data/splits",
-      "models": "C:/Users/kli/Documents/Codex/2026-11-07/compare-two-jaspar-ctcf-profiles-bp001038/outputs/bayesian-models-validation/models",
+      "splits": "data/splits",
+      "models": "results/models",
       "evaluation": "results/metrics",
       "figures": "results/figures",
       "tables": "results/tables",
-      "comparison": "C:/Users/kli/Documents/Codex/2026-11-07/compare-two-jaspar-ctcf-profiles-bp001038/outputs/bayesian-cv-results"
+      "comparison": "results/comparison"
     }
   },
   "train_md5": "e853c113d669132666ea4c4451617fd4",
