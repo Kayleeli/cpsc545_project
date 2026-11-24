@@ -10,7 +10,12 @@ writeLines(source[seq.int(start + 1L, end - 1L)], input, useBytes = TRUE)
 
 # use an existing browser when supplied, otherwise use the cli default
 options <- c("-i", shQuote(input), "-o", "doc/workflow_dag.png",
-  "-t", "neutral", "-b", "white", "-w", "1800", "-s", "2")
+  "-b", "white", "-w", "1800", "-s", "2")
+theme <- tempfile(fileext = ".json")
+jsonlite::write_json(list(theme = "default", themeVariables = list(
+  clusterBkg = "#fcfcfc", clusterBorder = "#777777", fontFamily = "Arial")),
+  theme, auto_unbox = TRUE)
+options <- c(options, "-c", shQuote(theme))
 browser <- Sys.getenv("MERMAID_BROWSER")
 config <- tempfile(fileext = ".json")
 if (nzchar(browser)) {
@@ -27,6 +32,6 @@ if (nzchar(cli)) {
   if (!nzchar(command)) stop("install mermaid cli as described in doc/workflow_dag.md")
   status <- system2(shQuote(command), options)
 }
-unlink(c(input, config))
+unlink(c(input, config, theme))
 if (status != 0L) stop("mermaid rendering failed")
 message("saved doc/workflow_dag.png from the original mermaid source")

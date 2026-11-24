@@ -4,8 +4,8 @@ This diagram shows the intended workflow. Both Bayesian model estimators are imp
 
 ![Scientific workflow with five models and a separate test partition](workflow_dag.png)
 
-The PNG is rendered directly from the Mermaid source below using the neutral
-theme, a white background and double resolution. The renderer does not rearrange
+The PNG is rendered directly from the Mermaid source below using neutral group
+backgrounds, a white canvas and double resolution. The renderer does not rearrange
 the diagram by hand.
 
 Install the diagram renderer once (Node.js and npm required):
