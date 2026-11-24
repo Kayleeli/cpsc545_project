@@ -1,14 +1,18 @@
 
 # Count nucleotide transitions at each motif position
 count_dinucleotide_transitions <- function(sequences) {
-
+    if (!length(sequences) || anyNA(sequences) ||
+        any(nchar(sequences) != nchar(sequences[1])) || nchar(sequences[1]) < 2L) {
+        stop("Sequences must share a length of at least two bases.")
+    }
+    motif_length <- nchar(sequences[1])
     bases <- c("A", "C", "G", "T")
 
     counts <- array(
         0,
-        dim = c(18, 4, 4),
+        dim = c(motif_length - 1L, 4, 4),
         dimnames = list(
-            paste0("position_", 1:18),
+            paste0("position_", seq_len(motif_length - 1L)),
             bases,
             bases
         )
@@ -19,11 +23,7 @@ count_dinucleotide_transitions <- function(sequences) {
         sequence <- toupper(sequence)
         check_sequence(sequence)
 
-        if (nchar(sequence) != 19) {
-            stop("All sequences must be 19 bp long.")
-        }
-
-        for (i in 1:18) {
+        for (i in seq_len(motif_length - 1L)) {
 
             first_base <- substr(sequence, i, i)
             second_base <- substr(sequence, i + 1, i + 1)
@@ -38,10 +38,17 @@ count_dinucleotide_transitions <- function(sequences) {
 
 # Estimate position-specific conditional dinucleotide probabilities
 estimate_transition_probs <- function(counts, pseudocount = 0.5) {
-
+    if (length(pseudocount) != 1L || !is.finite(pseudocount) || pseudocount < 0) {
+        stop("Pseudocount must be a non-negative finite number.")
+    }
+    if (length(dim(counts)) != 3L || any(dim(counts) < 1L) ||
+        any(dim(counts)[2:3] != 4L) || any(!is.finite(counts)) || any(counts < 0)) {
+        stop("Counts must be a non-negative position by four by four array.")
+    }
     counts <- counts + pseudocount
 
     totals <- apply(counts, c(1, 2), sum)
+    if (any(totals == 0)) stop("Empty transition rows require a positive pseudocount.")
 
     probabilities <- counts / array(
         totals,

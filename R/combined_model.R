@@ -21,6 +21,8 @@ score_combined <- function(sequence, pwm, background,
         transition_probs,
         background
     )
+    if (lambda == 1) return(pwm_score)
+    if (lambda == 0) return(markov_score)
 
     # Weighted log-likelihood ratios
     pwm_component <- log(lambda) + pwm_score
@@ -28,6 +30,7 @@ score_combined <- function(sequence, pwm, background,
 
     # Numerically stable log-sum-exp
     max_score <- max(pwm_component, markov_component)
+    if (is.infinite(max_score)) return(max_score)
 
     combined_score <- max_score + log(
         exp(pwm_component - max_score) +

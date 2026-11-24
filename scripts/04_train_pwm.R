@@ -7,7 +7,7 @@ source("R/sequence_utils.R")
 source("R/pwm_model.R")
 
 # Load configuration
-cfg <- read_config("config/config.yaml")
+cfg <- read_config(Sys.getenv("CTCF_CONFIG", "config/config.yaml"))
 
 # Load training data
 train <- readRDS(file.path(cfg$paths$splits, "train.rds"))

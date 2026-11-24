@@ -81,12 +81,13 @@ load_jaspar_pwm <- function(pwm_file, pseudocount = 1) {
         )[[1]])
     })
 
-    # No transpose needed!
-    colnames(pwm_counts) <- c("A", "C", "G", "T")
-
-    pwm_counts <- pwm_counts + pseudocount
-
-    pwm_probs <- pwm_counts / rowSums(pwm_counts)
+    base_ids <- substr(base_lines, 1, 1)
+    if (!setequal(base_ids, c("A", "C", "G", "T"))) {
+        stop("PWM file must contain one row per nucleotide.")
+    }
+    colnames(pwm_counts) <- base_ids
+    pwm_counts <- pwm_counts[, c("A", "C", "G", "T"), drop = FALSE]
+    pwm_probs <- estimate_pwm_probs(pwm_counts, pseudocount)
 
     return(pwm_probs)
 }

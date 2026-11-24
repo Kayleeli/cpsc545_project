@@ -7,7 +7,7 @@ source("R/sequence_utils.R")
 source("R/dinucleotide_model.R")
 
 # Load configuration
-cfg <- read_config("config/config.yaml")
+cfg <- read_config(Sys.getenv("CTCF_CONFIG", "config/config.yaml"))
 
 # Load aligned positive motifs from script 04
 aligned_train <- readRDS(
