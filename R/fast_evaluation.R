@@ -10,6 +10,7 @@ fast_candidates <- function(sequences, width) {
   forward <- vapply(seq_len(width), function(i) {
     as.vector(t(codes[, offsets + i - 1L, drop = FALSE]))
   }, integer(nrow(codes) * length(offsets)))
+  dim(forward) <- c(nrow(codes) * length(offsets), width)
   rbind(forward, 5L - forward[, rev(seq_len(width)), drop = FALSE])
 }
 
