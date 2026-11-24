@@ -10,13 +10,25 @@ final_protocol <- function(cfg) {
       any(!is.finite(lambdas) | lambdas < 0 | lambdas > 1)) {
     stop("invalid training sizes, folds, repetitions, batch or parameter grids")
   }
+  if (!is.character(cfg$evaluation$collation) || length(cfg$evaluation$collation) != 1L ||
+      is.na(cfg$evaluation$collation) || !nzchar(cfg$evaluation$collation)) {
+    stop("set evaluation.collation to the recorded training-run locale")
+  }
   list(primary_metric = "mean fold AUPRC", tie_tolerance = 1e-12,
     tie_rule = "smallest parameter within tolerance of the best mean AUPRC",
     selection_unit = "one training sample size and repetition",
     refit_unit = "all positives in the same training subsample",
     test_policy = "score the same reserved test set only after every model is frozen",
     sizes = sizes, repetitions = cfg$evaluation$repetitions, folds = cfg$evaluation$folds,
-    kappa_grid = kappas, lambda_grid = lambdas)
+    kappa_grid = kappas, lambda_grid = lambdas, collation = cfg$evaluation$collation)
+}
+
+# use the recorded string ordering so group sampling matches the earlier cv runs
+use_experiment_collation <- function(cfg) {
+  previous <- Sys.getlocale("LC_COLLATE")
+  applied <- suppressWarnings(Sys.setlocale("LC_COLLATE", cfg$evaluation$collation))
+  if (!nzchar(applied)) stop("the recorded collation is unavailable; install it before reproducing this experiment")
+  previous
 }
 
 # record hashes with relative names so saved experiments remain portable
@@ -102,6 +114,8 @@ refit_selected_models <- function(instances, prior, settings, cfg) {
 run_select_refit_freeze <- function(cfg, output_dir = "results/final_evaluation") {
   started <- proc.time()[["elapsed"]]
   protocol <- final_protocol(cfg)
+  previous_collation <- use_experiment_collation(cfg)
+  on.exit(Sys.setlocale("LC_COLLATE", previous_collation), add = TRUE)
   if (dir.exists(output_dir)) stop("use a new output directory so an existing experiment is not overwritten")
   train_path <- file.path(cfg$paths$splits, "train.rds")
   prior_path <- file.path(cfg$paths$reference, paste0(cfg$jaspar$motif_id, ".jaspar"))
