@@ -2,6 +2,17 @@
 
 This diagram shows the intended workflow. Both Bayesian model estimators are implemented. Automatic parameter selection and refitting after CV, and final evaluation are still planned stages.
 
+![Scientific workflow with five models and a separate test partition](workflow_dag.png)
+
+Regenerate the PNG from the repository root:
+
+```sh
+Rscript --vanilla scripts/render_workflow.R
+```
+
+<details>
+<summary>Editable Mermaid source</summary>
+
 ```mermaid
 flowchart TB
     subgraph A["1. Input data"]
@@ -69,3 +80,5 @@ flowchart TB
     class compare,report output
 
 ```
+
+</details>
