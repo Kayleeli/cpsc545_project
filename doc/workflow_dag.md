@@ -1,91 +1,71 @@
 # Scientific workflow
 
+This diagram shows the intended workflow. The Bayesian models, parameter selection and refitting, and final evaluation are planned stages.
+
 ```mermaid
 flowchart TB
     subgraph A["1. Input data"]
-        peaks["ENCODE K562 peaks"]
-        genome["GRCh38 reference"]
-        motif["JASPAR CTCF motif"]
+        inputs["ENCODE K562 peaks<br/>GRCh38 reference<br/>Fixed JASPAR CTCF motif"]
     end
 
-    subgraph B["2. Sequence prep"]
-        windows["Positive windows + GC-negatives"]
-        qc["QC & overlap grouping"]
-        split["Chromosome-based split"]
+    subgraph B["2. Sequence preparation"]
+        prep["Positive windows<br/>GC-matched negatives"]
+        qc["Quality control<br/>Overlap grouping<br/>Duplicate checks"]
+        split["Chromosome-based train/test split"]
+        prep --> qc --> split
     end
 
-    subgraph C["3. Training & CV"]
-        sample["Training subsamples"]
-        cv["Grouped 5-fold CV"]
-        align["Motif alignment"]
-        
-        subgraph models["Model Architecture"]
-            direction TB
-            pwm["PWM"]
-            dinuc["Dinucleotide"]
-            mix["Probability mixture"]
-            bayes["Bayesian shrinkage"]
+    subgraph C["3. Training and CV — training data only"]
+        train["Training chromosomes<br/>Shared subsamples for all models"]
+        align["Align positives using fixed JASPAR motif"]
+
+        subgraph M["Five-model comparison"]
+            pwm["PWM<br/>Independent base probabilities"]
+            dinuc["Dinucleotide<br/>Adjacent-base dependencies"]
+            mix["Probability mixture<br/>Combines PWM and dinucleotide"]
+            bpwm["Bayesian PWM<br/>Base probabilities shrunk toward JASPAR"]
+            bdinuc["Bayesian dinucleotide<br/>Transitions shrunk toward JASPAR"]
         end
-        
-        score["5-fold CV scoring"]
-        refit["Select hyperparameters & refit"]
+
+        cv["Grouped 5-fold CV<br/>Fit on fold-training data<br/>Score on validation data"]
+        freeze["Select settings using CV<br/>Refit on the training subsample<br/>Freeze models"]
+
+        train --> align --> M --> cv --> freeze
     end
 
-    subgraph D["4. Evaluation"]
-        held["Frozen test set"]
-        scan["Score both DNA strands"]
-        metrics["AUROC & AUPRC"]
+    subgraph T["Separate test set"]
+        test["Reserved test chromosomes<br/>No shared regions<br/>No duplicate windows across train and test<br/>Not used for fitting<br/>Not used for parameter selection"]
+    end
+
+    subgraph D["4. Final evaluation"]
+        evaluate["Frozen models<br/>Reserved test windows<br/>Scan both DNA strands<br/>Calculate AUROC and AUPRC"]
     end
 
     subgraph E["5. Results"]
-        summary["Compare models"]
-        report["Figures & tables"]
+        compare["Compare models across training sizes"]
+        report["Figures<br/>Tables"]
+        compare --> report
     end
 
-    %% Pipeline connections
-    peaks --> windows
-    genome --> windows
-    windows --> qc --> split
-    
-    split --> sample --> cv
-    split --> held --> scan
-    
-    cv --> align
-    motif --> align
-    
-    %% Model fitting and dependencies
-    align --> pwm
-    align --> dinuc
-    align --> bayes
-    pwm --> mix
-    dinuc --> mix
-    
-    %% All models connect to CV scoring
-    pwm --> score
-    dinuc --> score
-    mix --> score
-    bayes --> score
-    
-    score --> refit --> scan
-    scan --> metrics --> summary --> report
+    inputs --> prep
+    split --> train
+    split --> test
+    freeze --> evaluate
+    test --> evaluate
+    evaluate --> compare
 
-    %% Design System and Typography Styling
     classDef input fill:#f7f1e5,stroke:#A3844D,color:#231b18
     classDef prep fill:#f1ede9,stroke:#675243,color:#231b18
     classDef model fill:#faeee5,stroke:#A85017,color:#231b18
-    classDef eval fill:#eff0f6,stroke:#838BAA,color:#231b18
+    classDef evaluation fill:#eff0f6,stroke:#838BAA,color:#231b18
+    classDef holdout fill:#eaf3ed,stroke:#47765A,color:#231b18
     classDef output fill:#f6ebe7,stroke:#722710,color:#231b18
 
-    class peaks,genome,motif input
-    class windows,qc,split,sample,align prep
-    class pwm,dinuc,mix,bayes model
-    class cv,refit,held,scan,metrics,score eval
-    class summary,report output
+    class inputs input
+    class prep,qc,split,train,align prep
+    class pwm,dinuc,mix,bpwm,bdinuc model
+    class cv,freeze,evaluate evaluation
+    class test holdout
+    class compare,report output
 
-    %% Font optimization for clean editor rendering
-    style A font-family:system-ui,-apple-system,sans-serif;
-    style B font-family:system-ui,-apple-system,sans-serif;
-    style C font-family:system-ui,-apple-system,sans-serif;
-    style D font-family:system-ui,-apple-system,sans-serif;
-    style E font-family:system-ui,-apple-system,sans-serif;
 ```
