@@ -4,6 +4,7 @@
 /renv/library/
 /renv/staging/
 /renv/sandbox/
+/renv/cache/
 /data/raw/*
 /data/reference/*
 /data/processed/*
