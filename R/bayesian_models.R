@@ -1,3 +1,5 @@
+# combine observed counts, symmetric smoothing and the fixed motif prior
+# normalize each row to get posterior mean probabilities
 bayesian_posterior_rows <- function(counts, prior, kappa, pseudocount) {
   bases <- c("A", "C", "G", "T")
   if (length(kappa) != 1L || !is.numeric(kappa) || !is.finite(kappa) || kappa < 0 ||
@@ -5,6 +7,7 @@ bayesian_posterior_rows <- function(counts, prior, kappa, pseudocount) {
       !is.finite(pseudocount) || pseudocount <= 0) {
     stop("use a finite non-negative kappa and a positive pseudocount")
   }
+  # check that a count or prior matrix has four finite non-negative base columns
   valid <- function(x) is.matrix(x) && is.numeric(x) && nrow(x) > 0L && ncol(x) == 4L &&
     setequal(colnames(x), bases) && all(is.finite(x)) && all(x >= 0)
   if (!valid(counts) || !valid(prior) || nrow(counts) != nrow(prior) ||
@@ -19,11 +22,13 @@ bayesian_posterior_rows <- function(counts, prior, kappa, pseudocount) {
       return(adjusted / rowSums(adjusted))
     }
   }
+  # scale before adding to avoid overflow with very large prior strengths
   scale <- pmax(apply(counts, 1L, max), pseudocount, kappa)
   adjusted <- counts / scale + pseudocount / scale + prior * (kappa / scale)
   adjusted / rowSums(adjusted)
 }
 
+# check aligned training motifs and count bases at each position
 bayesian_training_counts <- function(sequences, prior) {
   if (!is.character(sequences) || !length(sequences) || anyNA(sequences) ||
       !is.null(dim(sequences)) || !is.matrix(prior) || nrow(prior) < 2L) {
@@ -36,6 +41,7 @@ bayesian_training_counts <- function(sequences, prior) {
   count_motifs(sequences)
 }
 
+# check the background probabilities and put them in acgt order
 bayesian_background <- function(background) {
   bases <- c("A", "C", "G", "T")
   if (!is.numeric(background) || length(background) != 4L || !setequal(names(background), bases) ||
@@ -55,6 +61,8 @@ fit_bayesian_pwm <- function(sequences, prior, kappa, pseudocount = 1,
     motif_length = nrow(pwm), n_training = length(sequences)), class = "bayesian_pwm")
 }
 
+# shrink the first base and each transition row toward the motif prior
+# every previous base shares the next position's prior probabilities
 bayesian_dinucleotide_probabilities <- function(nucleotide_counts, counts, prior, kappa, pseudocount) {
   bases <- c("A", "C", "G", "T")
   if (!is.array(counts) || length(dim(counts)) != 3L ||
@@ -66,7 +74,10 @@ bayesian_dinucleotide_probabilities <- function(nucleotide_counts, counts, prior
   counts <- counts[, bases, bases, drop = FALSE]
   initial_counts <- nucleotide_counts[1L, , drop = FALSE]
   initial <- bayesian_posterior_rows(initial_counts, prior[1L, , drop = FALSE], kappa, pseudocount)
-  rows <- matrix(counts, nrow = dim(counts)[1L] * 4L, ncol = 4L, dimnames = list(NULL, bases))
+  # flatten transitions so each row has four possible next bases
+  # repeat the next-position prior in the same order, then restore the array
+  rows <- matrix(counts, nrow = dim(counts)[1L] * 4L,
+    ncol = 4L, dimnames = list(NULL, bases))
   next_prior <- prior[rep(seq.int(2L, nrow(prior)), times = 4L), , drop = FALSE]
   posterior <- bayesian_posterior_rows(rows, next_prior, kappa, pseudocount)
   transitions <- array(posterior, dim = dim(counts), dimnames = dimnames(counts))
@@ -88,6 +99,7 @@ fit_bayesian_dinucleotide <- function(sequences, prior, kappa, pseudocount = 0.5
     class = "bayesian_dinucleotide")
 }
 
+# scan both strands in small batches and return the best score per window
 score_bayesian_model <- function(sequences, model, batch = 128L) {
   if (!inherits(model, "bayesian_pwm") && !inherits(model, "bayesian_dinucleotide")) {
     stop("supply a fitted bayesian pwm or dinucleotide model")
@@ -109,12 +121,16 @@ score_bayesian_model <- function(sequences, model, batch = 128L) {
     }
     offsets <- nchar(windows[1L]) - model$motif_length + 1L
     n <- length(ids) * offsets
-    scores[ids] <- apply(matrix(pmax(candidate_scores[seq_len(n)], candidate_scores[n + seq_len(n)]),
-      nrow = offsets), 2L, max)
+    scores[ids] <- apply(
+      matrix(pmax(candidate_scores[seq_len(n)], candidate_scores[n + seq_len(n)]),
+        nrow = offsets),
+      2L, max)
   }
   setNames(scores, names(sequences))
 }
 
+# fit and save both models using training positives and supplied strengths
+# choose these strengths with training cv before running this step
 fit_bayesian_training_models <- function(cfg, pwm_kappa, dinucleotide_kappa,
   output_dir = file.path(cfg$paths$models, "bayesian")) {
   train_path <- file.path(cfg$paths$splits, "train.rds")

@@ -10,6 +10,7 @@ check_sequence <- function(motif) {
 reverse_complement <- function(motif) {
     motif <- toupper(motif)
     check_sequence(motif)
+    # map one base to its complementary base
     complement <- function(nucleotide) {
         switch(nucleotide,
             "A" = "T",

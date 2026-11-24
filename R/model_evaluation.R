@@ -1,7 +1,7 @@
-# Calculate classification performance metrics
-# labels True class labels ("positive" or "negative")
-# scores Model prediction scores
-# returns AUPRC and AUROC
+# calculate classification performance metrics
+# labels true class labels ("positive" or "negative")
+# scores model prediction scores
+# returns auprc and auroc
 
 calculate_metrics <- function(labels, scores) {
 
@@ -42,7 +42,7 @@ calculate_metrics <- function(labels, scores) {
     ))
 }
 
-# Score sequences using a PWM model
+# score sequences using a pwm model
 score_pwm_dataset <- function(sequences, pwm, background) {
     vapply(
         sequences,
@@ -51,7 +51,7 @@ score_pwm_dataset <- function(sequences, pwm, background) {
     )
 }
 
-# Score sequences using a Markov model
+# score sequences using a markov model
 score_markov_dataset <- function(sequences, initial_probs,
                                  transition_probs, background) {
     vapply(
@@ -65,7 +65,7 @@ score_markov_dataset <- function(sequences, initial_probs,
     )
 }
 
-# Evaluate PWM and Markov models on a single fold of cross-validation
+# evaluate pwm and markov models on a single fold of cross-validation
 evaluate_pwm_markov_fold <- function(
     training_data,
     validation_data,
@@ -75,7 +75,7 @@ evaluate_pwm_markov_fold <- function(
     dinucleotide_pseudocount = 0.5
 ) {
 
-    # Extract positive training sequences
+    # extract positive training sequences
     train_positive <- training_data[
         training_data$label == "positive", ]
 
@@ -83,14 +83,14 @@ evaluate_pwm_markov_fold <- function(
         stop("No positive training sequences in this fold.")
     }
 
-    # Align motifs
+    # align motifs
     aligned_train <- align_motifs(
         train_positive,
         jaspar_pwm,
         background
     )
 
-    # Train PWM
+    # train pwm
     pwm_counts <- count_motifs(
         aligned_train$aligned_motif
     )
@@ -100,7 +100,7 @@ evaluate_pwm_markov_fold <- function(
         pseudocount = pwm_pseudocount
     )
 
-    # Train Markov model
+    # train markov model
     transition_counts <- count_dinucleotide_transitions(
         aligned_train$aligned_motif
     )
@@ -115,7 +115,7 @@ evaluate_pwm_markov_fold <- function(
         pseudocount = dinucleotide_pseudocount
     )
 
-    # Score validation sequences
+    # score validation sequences
     pwm_scores <- score_pwm_dataset(
         validation_data$sequence,
         trained_pwm,
@@ -129,7 +129,7 @@ evaluate_pwm_markov_fold <- function(
         background
     )
 
-    # Calculate performance metrics
+    # calculate performance metrics
     pwm_metrics <- calculate_metrics(
         validation_data$label,
         pwm_scores
@@ -140,7 +140,7 @@ evaluate_pwm_markov_fold <- function(
         markov_scores
     )
 
-    # Return results
+    # return results
     data.frame(
         model = c("PWM", "Markov"),
         AUPRC = c(pwm_metrics$AUPRC, markov_metrics$AUPRC),
@@ -150,8 +150,8 @@ evaluate_pwm_markov_fold <- function(
     )
 }
 
-# Combined
-# Score sequences using the combined PWM-Markov model
+# combined
+# score sequences using the combined pwm-markov model
 score_combined_dataset <- function(
     sequences,
     pwm,
@@ -177,7 +177,7 @@ score_combined_dataset <- function(
 }
 
 
-# Train and evaluate the combined model within one CV fold
+# train and evaluate the combined model within one cv fold
 evaluate_combined_fold <- function(
     training_data,
     validation_data,
@@ -188,7 +188,7 @@ evaluate_combined_fold <- function(
     dinucleotide_pseudocount = 0.5
 ) {
 
-    # Extract positive training sequences
+    # extract positive training sequences
     train_positive <- training_data[
         training_data$label == "positive", ]
 
@@ -196,14 +196,14 @@ evaluate_combined_fold <- function(
         stop("No positive training sequences in this fold.")
     }
 
-    # Align motifs using the reference JASPAR PWM
+    # align motifs using the reference jaspar pwm
     aligned_train <- align_motifs(
         train_positive,
         jaspar_pwm,
         background
     )
 
-    # Train empirical PWM
+    # train empirical pwm
     pwm_counts <- count_motifs(
         aligned_train$aligned_motif
     )
@@ -213,7 +213,7 @@ evaluate_combined_fold <- function(
         pseudocount = pwm_pseudocount
     )
 
-    # Train first-order Markov model
+    # train first-order markov model
     transition_counts <- count_dinucleotide_transitions(
         aligned_train$aligned_motif
     )
@@ -228,7 +228,7 @@ evaluate_combined_fold <- function(
         pseudocount = dinucleotide_pseudocount
     )
 
-    # Evaluate each lambda value
+    # evaluate each lambda value
     lambda_results <- lapply(lambda_values, function(lambda) {
 
         combined_scores <- score_combined_dataset(

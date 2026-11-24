@@ -1,9 +1,9 @@
 
-#' Verify a local file using its expected size and MD5 checksum
-#' @param path Existing file path
-#' @param md5 Expected MD5 digest, or NULL to accept the observed digest
-#' @param bytes Expected file size in bytes, or NULL to skip the size check
-#' @return Observed MD5 digest, invisibly
+#' verify a local file using its expected size and md5 checksum
+#' @param path existing file path
+#' @param md5 expected md5 digest, or null to accept the observed digest
+#' @param bytes expected file size in bytes, or null to skip the size check
+#' @return observed md5 digest, invisibly
 verify_file <- function(path, md5 = NULL, bytes = NULL) {
   if (!file.exists(path) || file.info(path)$isdir) {
     stop("Missing file: ", path)
@@ -21,18 +21,18 @@ verify_file <- function(path, md5 = NULL, bytes = NULL) {
 }
 
 
-#' Download a file and validate it before moving it to its destination
-#' @param url HTTPS download URL
-#' @param path Local destination path
-#' @param md5,bytes Optional integrity checks passed to verify_file()
-#' @param check Optional validation function applied before publishing
-#' @return Observed MD5 digest, with existing valid files reused
+#' download a file and validate it before moving it to its destination
+#' @param url https download url
+#' @param path local destination path
+#' @param md5,bytes optional integrity checks passed to verify_file()
+#' @param check optional validation function applied before publishing
+#' @return observed md5 digest, with existing valid files reused
 download_input <- function(url, path, md5 = NULL, bytes = NULL, check = NULL) {
   if (!grepl("^https://", url)) {
     stop("Expected an HTTPS URL.")
   }
 
-  # Reuse an existing file only after validation
+  # reuse an existing file only after validation
   if (file.exists(path)) {
     digest <- verify_file(path, md5, bytes)
 
@@ -43,7 +43,7 @@ download_input <- function(url, path, md5 = NULL, bytes = NULL, check = NULL) {
     return(digest)
   }
 
-  # Download to a temporary file in the destination directory
+  # download to a temporary file in the destination directory
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
 
   temporary <- tempfile(
@@ -63,7 +63,7 @@ download_input <- function(url, path, md5 = NULL, bytes = NULL, check = NULL) {
     stop("Download failed: ", url)
   }
 
-  # Publish only after all integrity checks pass
+  # publish only after all integrity checks pass
   digest <- verify_file(temporary, md5, bytes)
 
   if (!is.null(check)) {
@@ -78,10 +78,10 @@ download_input <- function(url, path, md5 = NULL, bytes = NULL, check = NULL) {
 }
 
 
-#' Validate ENCODE experiment and peak file metadata
-#' @param experiment,file Metadata lists parsed from ENCODE JSON
-#' @param cfg Project configuration list
-#' @return Validated ENCODE download URL
+#' validate encode experiment and peak file metadata
+#' @param experiment,file metadata lists parsed from encode json
+#' @param cfg project configuration list
+#' @return validated encode download url
 encode_peak_url <- function(experiment, file, cfg) {
   expected <- list(
     accession = cfg$encode$peak_file,
@@ -95,7 +95,7 @@ encode_peak_url <- function(experiment, file, cfg) {
     md5sum = cfg$encode$md5
   )
 
-  # Require the expected experiment, cell line, target, and file metadata
+  # require the expected experiment, cell line, target, and file metadata
   if (!identical(experiment$accession, cfg$encode$experiment) ||
       !identical(experiment$status, "released") ||
       !identical(experiment$assay_title, "TF ChIP-seq") ||
@@ -123,18 +123,18 @@ encode_peak_url <- function(experiment, file, cfg) {
 }
 
 
-#' Read and validate a JASPAR position frequency matrix (PFM)
-#' @param path Local JASPAR-format file
-#' @param motif_id Expected versioned motif identifier
-#' @param width Expected number of motif positions
-#' @return Numeric matrix with A, C, G, T rows and motif-position columns
+#' read and validate a jaspar position frequency matrix (pfm)
+#' @param path local jaspar-format file
+#' @param motif_id expected versioned motif identifier
+#' @param width expected number of motif positions
+#' @return numeric matrix with a, c, g, t rows and motif-position columns
 read_pfm <- function(path, motif_id, width) {
   lines <- trimws(readLines(path, warn = FALSE))
   lines <- lines[nzchar(lines)]
 
   bases <- c("A", "C", "G", "T")
 
-  # Validate the motif header and nucleotide count rows
+  # validate the motif header and nucleotide count rows
   if (length(lines) != 5L ||
       !identical(
         strsplit(lines[1L], "[[:space:]]+")[[1L]][1L],
@@ -155,7 +155,7 @@ read_pfm <- function(path, motif_id, width) {
     stop("Unexpected PFM alphabet or width.")
   }
 
-  # Convert counts into a matrix with a fixed nucleotide row order
+  # convert counts into a matrix with a fixed nucleotide row order
   pfm <- matrix(
     as.numeric(unlist(counts)),
     nrow = 4L,
@@ -171,10 +171,10 @@ read_pfm <- function(path, motif_id, width) {
 }
 
 
-#' Decompress a gzip FASTA archive in fixed-size blocks
-#' @param archive Path to the compressed archive
-#' @param path Destination for the decompressed FASTA
-#' @return Output path, invisibly
+#' decompress a gzip fasta archive in fixed-size blocks
+#' @param archive path to the compressed archive
+#' @param path destination for the decompressed fasta
+#' @return output path, invisibly
 unpack_fasta <- function(archive, path) {
   if (file.exists(path)) {
     stop("Refusing to replace existing FASTA: ", path)
@@ -183,7 +183,7 @@ unpack_fasta <- function(archive, path) {
   temporary <- tempfile(tmpdir = dirname(path))
   on.exit(unlink(temporary))
 
-  # Stream 1 MiB blocks to avoid loading the entire genome into memory
+  # stream 1 mib blocks to avoid loading the entire genome into memory
   local({
     input <- gzfile(archive, "rb")
     on.exit(close(input))
@@ -210,13 +210,13 @@ unpack_fasta <- function(archive, path) {
 }
 
 
-#' Record file provenance without duplicating existing records
-#' @param path Destination TSV file
-#' @param accession Source accession identifier
-#' @param url Source download URL
-#' @param file Local file path
-#' @param md5 Observed MD5 checksum
-#' @return Provenance file path, invisibly
+#' record file provenance without duplicating existing records
+#' @param path destination tsv file
+#' @param accession source accession identifier
+#' @param url source download url
+#' @param file local file path
+#' @param md5 observed md5 checksum
+#' @return provenance file path, invisibly
 write_provenance <- function(path, accession, url, file, md5) {
   previous <- if (file.exists(path)) {
     utils::read.delim(path, colClasses = "character")
@@ -237,7 +237,7 @@ write_provenance <- function(path, accession, url, file, md5) {
     )
   )
 
-  # Skip records that already have the same source and checksum
+  # skip records that already have the same source and checksum
   if (!is.null(previous)) {
     exists <- previous$accession == accession &
       previous$url == url &

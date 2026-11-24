@@ -1,12 +1,12 @@
 
-#' Load and validate the repository configuration
-#' @param path Path to the YAML configuration file
-#' @return Named configuration list
+#' load and validate the repository configuration
+#' @param path path to the yaml configuration file
+#' @return named configuration list
 read_config <- function(path = "config/config.yaml") {
   cfg <- yaml::read_yaml(path)
   width <- cfg$positive$window_length
 
-  # Validate the genome, sampling parameters, and train/test proportions
+  # validate the genome, sampling parameters, and train/test proportions
   if (!identical(cfg$genome$assembly, "GRCh38") ||
       !identical(cfg$positive$method, "summit_midpoint_fallback") ||
       !identical(cfg$negative$strategy, "same_chromosome_gc_grid") ||
@@ -28,11 +28,11 @@ read_config <- function(path = "config/config.yaml") {
 }
 
 
-#' Check whether a value falls within an inclusive numeric range
-#' @param x Value to check
-#' @param lo Minimum allowed value
-#' @param hi Maximum allowed value
-#' @return TRUE if x is a finite scalar within the range
+#' check whether a value falls within an inclusive numeric range
+#' @param x value to check
+#' @param lo minimum allowed value
+#' @param hi maximum allowed value
+#' @return true if x is a finite scalar within the range
 between <- function(x, lo, hi) {
   is.numeric(x) &&
     length(x) == 1L &&
@@ -42,18 +42,18 @@ between <- function(x, lo, hi) {
 }
 
 
-#' Check whether a value is an integer above a minimum
-#' @param x Value to check
-#' @param lo Minimum allowed value
-#' @return TRUE if x is a valid whole number
+#' check whether a value is an integer above a minimum
+#' @param x value to check
+#' @param lo minimum allowed value
+#' @return true if x is a valid whole number
 whole <- function(x, lo) {
   between(x, lo, .Machine$integer.max) && x == floor(x)
 }
 
 
-#' Standardize primary nuclear chromosome names
-#' @param x Character vector of chromosome names
-#' @return Canonical chromosome names, or NA for unsupported chromosomes
+#' standardize primary nuclear chromosome names
+#' @param x character vector of chromosome names
+#' @return canonical chromosome names, or na for unsupported chromosomes
 canonical_chromosome <- function(x) {
   x <- sub("^chr", "", x)
 
@@ -65,9 +65,9 @@ canonical_chromosome <- function(x) {
 }
 
 
-#' Read narrowPeak data and retain primary nuclear chromosomes
-#' @param path Plain or gzip-compressed narrowPeak file
-#' @return Data frame of one-based inclusive intervals and summit coordinates
+#' read narrowpeak data and retain primary nuclear chromosomes
+#' @param path plain or gzip-compressed narrowpeak file
+#' @return data frame of one-based inclusive intervals and summit coordinates
 read_peaks <- function(path) {
   peaks <- utils::read.delim(
     path,
@@ -81,7 +81,7 @@ read_peaks <- function(path) {
     stop("Expected ten narrowPeak columns.")
   }
 
-  # Validate genomic start, end, and summit offset fields
+  # validate genomic start, end, and summit offset fields
   fields <- peaks[c(2, 3, 10)]
 
   if (!all(vapply(
@@ -119,7 +119,7 @@ read_peaks <- function(path) {
     )
   }
 
-  # Convert BED coordinates to one-based inclusive coordinates
+  # convert bed coordinates to one-based inclusive coordinates
   summit <- start + 1 + ifelse(
     offset == -1 | at_end,
     (end - start - 1) %/% 2,
@@ -137,11 +137,11 @@ read_peaks <- function(path) {
 }
 
 
-#' Extract fixed-width DNA windows from a chromosome
-#' @param chromosome DNAString representing a single chromosome
-#' @param starts Numeric vector of one-based start positions
-#' @param width Positive integer window length
-#' @return Character vector of DNA sequences in start order
+#' extract fixed-width dna windows from a chromosome
+#' @param chromosome dnastring representing a single chromosome
+#' @param starts numeric vector of one-based start positions
+#' @param width positive integer window length
+#' @return character vector of dna sequences in start order
 extract_windows <- function(chromosome, starts, width) {
   if (!methods::is(chromosome, "DNAString") ||
       !whole(width, 1) ||
@@ -160,31 +160,31 @@ extract_windows <- function(chromosome, starts, width) {
 }
 
 
-#' Check whether sequences contain only canonical DNA bases
-#' @param x Character vector of DNA sequences
-#' @return Logical vector indicating valid A, C, G, T sequences
+#' check whether sequences contain only canonical dna bases
+#' @param x character vector of dna sequences
+#' @return logical vector indicating valid a, c, g, t sequences
 valid_dna <- function(x) {
   !is.na(x) & grepl("^[ACGT]+$", x)
 }
 
 
-#' Count G and C bases in DNA sequences
-#' @param x Character vector of DNA sequences
-#' @return Integer vector of GC counts
+#' count g and c bases in dna sequences
+#' @param x character vector of dna sequences
+#' @return integer vector of gc counts
 gc_count <- function(x) {
   nchar(gsub("[AT]", "", x))
 }
 
 
-#' Sample disjoint GC-matched negatives on the same chromosome
-#' @param chromosome DNAString representing a chromosome
-#' @param positives Character vector of fixed-width canonical DNA sequences
-#' @param excluded IRanges containing peaks and positive windows
-#' @param width Positive integer window length
-#' @param tolerance Maximum allowed difference in GC fraction
-#' @param budget Maximum candidate multiplier per positive
-#' @return Data frame with start and sequence columns in positive order
-#' @details Uses the caller's random number generator
+#' sample disjoint gc-matched negatives on the same chromosome
+#' @param chromosome dnastring representing a chromosome
+#' @param positives character vector of fixed-width canonical dna sequences
+#' @param excluded iranges containing peaks and positive windows
+#' @param width positive integer window length
+#' @param tolerance maximum allowed difference in gc fraction
+#' @param budget maximum candidate multiplier per positive
+#' @return data frame with start and sequence columns in positive order
+#' @details uses the caller's random number generator
 sample_negatives <- function(chromosome, positives, excluded, width, tolerance, budget) {
   n <- length(positives)
 
@@ -199,7 +199,7 @@ sample_negatives <- function(chromosome, positives, excluded, width, tolerance, 
     stop("Invalid negative sampling inputs.")
   }
 
-  # Generate candidate windows on a randomly offset, non-overlapping grid
+  # generate candidate windows on a randomly offset, non-overlapping grid
   offset <- sample.int(width, 1L)
   last <- length(chromosome) - width + 1L
 
@@ -213,7 +213,7 @@ sample_negatives <- function(chromosome, positives, excluded, width, tolerance, 
     sample.int(size, min(size, as.double(n) * budget)) - 1L
   )
 
-  # Remove candidates overlapping excluded genomic regions
+  # remove candidates overlapping excluded genomic regions
   starts <- starts[
     IRanges::countOverlaps(
       IRanges::IRanges(starts, width = width),
@@ -227,7 +227,7 @@ sample_negatives <- function(chromosome, positives, excluded, width, tolerance, 
   starts <- starts[keep]
   sequences <- sequences[keep]
 
-  # Group candidates by their number of G and C bases
+  # group candidates by their number of g and c bases
   bins <- split(
     seq_along(sequences),
     factor(gc_count(sequences), levels = 0:width)
@@ -238,7 +238,7 @@ sample_negatives <- function(chromosome, positives, excluded, width, tolerance, 
   sizes <- lengths(bins)
   matching_order <- order(targets)
 
-  # Assign one available candidate to each positive sequence
+  # assign one available candidate to each positive sequence
   match_bins <- function(nearest) {
     cursor <- rep(1L, width + 1L)
     chosen <- integer(n)
@@ -272,7 +272,7 @@ sample_negatives <- function(chromosome, positives, excluded, width, tolerance, 
 
   chosen <- match_bins(nearest = TRUE)
 
-  # Fall back to the lowest feasible GC bin if nearest matching fails
+  # fall back to the lowest feasible gc bin if nearest matching fails
   if (is.null(chosen)) {
     chosen <- match_bins(nearest = FALSE)
   }
@@ -288,12 +288,12 @@ sample_negatives <- function(chromosome, positives, excluded, width, tolerance, 
 }
 
 
-#' Build balanced chromosome-grouped positive and negative DNA windows
-#' @param peaks Data frame returned by read_peaks()
-#' @param fasta Local uncompressed FASTA containing primary chromosomes
-#' @param cfg Project configuration list
-#' @param index Optional FASTA index
-#' @return Window data frame with one-based inclusive coordinates and source
+#' build balanced chromosome-grouped positive and negative dna windows
+#' @param peaks data frame returned by read_peaks()
+#' @param fasta local uncompressed fasta containing primary chromosomes
+#' @param cfg project configuration list
+#' @param index optional fasta index
+#' @return window data frame with one-based inclusive coordinates and source
 prepare_sequences <- function(peaks, fasta, cfg, index = NULL) {
   if (!nrow(peaks)) {
     stop("No canonical peaks to process.")
@@ -316,7 +316,7 @@ prepare_sequences <- function(peaks, fasta, cfg, index = NULL) {
 
   set.seed(cfg$seed)
 
-  # Process each chromosome independently
+  # process each chromosome independently
   batches <- lapply(names(groups), function(chr) {
     group <- groups[[chr]]
     entry <- index[which(index$chromosome == chr), ]
@@ -334,7 +334,7 @@ prepare_sequences <- function(peaks, fasta, cfg, index = NULL) {
       stop("Peaks exceed reference chromosome: ", chr)
     }
 
-    # Center positive windows on peak summits
+    # center positive windows on peak summits
     starts <- sort(unique(group$summit - width %/% 2L))
 
     starts <- starts[
@@ -352,7 +352,7 @@ prepare_sequences <- function(peaks, fasta, cfg, index = NULL) {
       return(NULL)
     }
 
-    # Exclude peaks and positive windows from negative sampling
+    # exclude peaks and positive windows from negative sampling
     excluded <- IRanges::reduce(
       c(
         IRanges::IRanges(group$start, group$end),
@@ -376,14 +376,14 @@ prepare_sequences <- function(peaks, fasta, cfg, index = NULL) {
 
     pair_id <- paste(chr, starts, sep = "_")
 
-    # Group overlapping positive windows for cross-validation
+    # group overlapping positive windows for cross-validation
     cv_group <- paste(
       chr,
       cumsum(c(TRUE, diff(starts) >= width)),
       sep = ":"
     )
 
-    # Construct consistently formatted sequence records
+    # construct consistently formatted sequence records
     make_rows <- function(start, sequence, label, source) {
       data.frame(
         sequence_id = paste(label, chr, start, sep = "_"),
@@ -424,17 +424,17 @@ prepare_sequences <- function(peaks, fasta, cfg, index = NULL) {
 }
 
 
-#' Validate prepared DNA windows and partition isolation
-#' @param data Prepared window data frame, optionally containing a split column
-#' @param width Expected DNA sequence length
-#' @return Invisibly TRUE, or an error for invalid data
+#' validate prepared dna windows and partition isolation
+#' @param data prepared window data frame, optionally containing a split column
+#' @param width expected dna sequence length
+#' @return invisibly true, or an error for invalid data
 validate_sequences <- function(data, width) {
   fields <- c(
     "sequence_id", "sequence", "label", "chromosome",
     "start", "end", "strand", "group", "source"
   )
 
-  # Check required columns and missing values
+  # check required columns and missing values
   if (!is.data.frame(data) ||
       !nrow(data) ||
       !all(fields %in% names(data)) ||
@@ -442,7 +442,7 @@ validate_sequences <- function(data, width) {
     stop("Missing window data or required fields.")
   }
 
-  # Validate coordinates, DNA sequences, labels, and identifiers
+  # validate coordinates, dna sequences, labels, and identifiers
   if (!whole(width, 1) ||
       !is.numeric(data$start) ||
       !is.numeric(data$end) ||
@@ -462,7 +462,7 @@ validate_sequences <- function(data, width) {
     stop("Invalid window values.")
   }
 
-  # Require equal positive and negative counts within each chromosome
+  # require equal positive and negative counts within each chromosome
   by_group <- table(
     data$group,
     factor(data$label, levels = c("positive", "negative"))
@@ -472,7 +472,7 @@ validate_sequences <- function(data, width) {
     stop("Unequal class counts within group.")
   }
 
-  # Check that negative windows do not overlap each other or positives
+  # check that negative windows do not overlap each other or positives
   for (chr in unique(data$chromosome)) {
     rows <- data[data$chromosome == chr, ]
 
@@ -488,7 +488,7 @@ validate_sequences <- function(data, width) {
     }
   }
 
-  # Prevent chromosomes from appearing in both train and test partitions
+  # prevent chromosomes from appearing in both train and test partitions
   if ("split" %in% names(data) &&
       (anyNA(data$split) ||
        !setequal(data$split, c("train", "test")) ||
@@ -500,10 +500,10 @@ validate_sequences <- function(data, width) {
 }
 
 
-#' Assign chromosome groups to training and testing partitions
-#' @param data Prepared window data frame
-#' @param cfg Project configuration list
-#' @return Input data with an added train/test split column
+#' assign chromosome groups to training and testing partitions
+#' @param data prepared window data frame
+#' @param cfg project configuration list
+#' @return input data with an added train/test split column
 assign_splits <- function(data, cfg) {
   validate_sequences(data, cfg$positive$window_length)
 
@@ -518,7 +518,7 @@ assign_splits <- function(data, cfg) {
   set.seed(cfg$seed)
   best_error <- Inf
 
-  # Search randomized chromosome assignments for a close training proportion
+  # search randomized chromosome assignments for a close training proportion
   for (i in seq_len(256L)) {
     groups <- sample(names(sizes))
 
@@ -534,7 +534,7 @@ assign_splits <- function(data, cfg) {
     }
   }
 
-  # Assign all windows from each chromosome to the same partition
+  # assign all windows from each chromosome to the same partition
   data$split <- ifelse(
     data$group %in% training,
     "train",

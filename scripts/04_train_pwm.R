@@ -1,59 +1,59 @@
 
-# Train empirical PWM model using positive training sequences
+# train empirical pwm model using positive training sequences
 
-# Load required functions
+# load required functions
 source("R/data_processing.R")
 source("R/sequence_utils.R")
 source("R/pwm_model.R")
 
-# Load configuration
+# load configuration
 cfg <- read_config(Sys.getenv("CTCF_CONFIG", "config/config.yaml"))
 
-# Load training data
+# load training data
 train <- readRDS(file.path(cfg$paths$splits, "train.rds"))
 
-# Extract positive sequences only
+# extract positive sequences only
 train_positive <- train[train$label == "positive", ]
 
 if (nrow(train_positive) == 0) {
     stop("No positive training sequences found.")
 }
 
-# Load JASPAR reference PWM
+# load jaspar reference pwm
 jaspar_pwm <- load_jaspar_pwm(
     file.path(cfg$paths$reference, "MA0139.1.jaspar"),
     pseudocount = cfg$pwm_pseudocount
 )
 
-# Define background probabilities
+# define background probabilities
 background <- unlist(cfg$background)
 
-# Align positive sequences using JASPAR PWM
+# align positive sequences using jaspar pwm
 aligned_train <- align_motifs(
     train_positive,
     jaspar_pwm,
     background
 )
 
-# Count aligned motifs
+# count aligned motifs
 pwm_counts <- count_motifs(
     aligned_train$aligned_motif
 )
 
-# Estimate empirical PWM
+# estimate empirical pwm
 trained_pwm <- estimate_pwm_probs(
     pwm_counts,
     pseudocount = cfg$pwm_pseudocount
 )
 
-# Create model output directory
+# create model output directory
 dir.create(
     cfg$paths$models,
     recursive = TRUE,
     showWarnings = FALSE
 )
 
-# Save trained PWM
+# save trained pwm
 pwm_model <- list(
     pwm = trained_pwm,
     counts = pwm_counts,
@@ -67,7 +67,7 @@ saveRDS(
     file.path(cfg$paths$models, "pwm_model.rds")
 )
 
-# Save aligned training sequences separately
+# save aligned training sequences separately
 saveRDS(
     aligned_train,
     file.path(cfg$paths$models, "aligned_train.rds")

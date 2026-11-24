@@ -1,3 +1,5 @@
+# count motifs from this fold's training positives once
+# reuse those counts to fit both models at every shrinkage strength
 fit_bayesian_cv_grid <- function(training, aligned, prior, cfg, kappas) {
   require_training(training)
   ids <- training$sequence_id[training$label == "positive"]
@@ -18,6 +20,8 @@ fit_bayesian_cv_grid <- function(training, aligned, prior, cfg, kappas) {
   models
 }
 
+# encode each batch once and score every fitted model
+# keep the best score across positions and both strands for each window
 score_bayesian_cv_grid <- function(sequences, models, background, width, batch = 128L) {
   if (!length(models) || !length(sequences) || !whole(batch, 1L)) stop("supply models, windows and a positive batch size")
   output <- matrix(NA_real_, length(sequences), length(models))
@@ -29,16 +33,22 @@ score_bayesian_cv_grid <- function(sequences, models, background, width, batch =
     n <- length(ids) * offsets
     for (i in seq_along(models)) {
       model <- models[[i]]
-      scores <- if (model$model == "BayesianPWM") fast_pwm_scores(codes, model$pwm, background) else {
+      scores <- if (model$model == "BayesianPWM")
+        fast_pwm_scores(codes, model$pwm, background) else {
         fast_markov_scores(codes, model$initial_probs, model$transition_probs, background)
       }
-      output[ids, i] <- apply(matrix(pmax(scores[seq_len(n)], scores[n + seq_len(n)]), nrow = offsets), 2L, max)
+      output[ids, i] <- apply(
+        matrix(pmax(scores[seq_len(n)], scores[n + seq_len(n)]), nrow = offsets),
+        2L, max)
     }
   }
   output
 }
 
+# copy the configuration with portable paths for the saved run record
+# keep the original configuration unchanged for reading and writing files
 bayesian_manifest_config <- function(cfg, layout = yaml::read_yaml("config/config.yaml")) {
+  # keep relative paths and replace machine-specific paths with the repo layout
   portable <- function(path, fallback) {
     if (!is.character(path) || length(path) != 1L || is.na(path) || !nzchar(path)) {
       stop("manifest paths need a single non-empty string")
@@ -57,6 +67,8 @@ bayesian_manifest_config <- function(cfg, layout = yaml::read_yaml("config/confi
   clean
 }
 
+# compare both bayesian models using grouped folds from the training set
+# fit each fold separately and save metrics without opening the final test set
 run_bayesian_cv <- function(cfg, output_dir = cfg$paths$comparison) {
   started <- proc.time()[["elapsed"]]
   kappas <- unlist(cfg$shrinkage_kappa, use.names = FALSE)
@@ -80,6 +92,8 @@ run_bayesian_cv <- function(cfg, output_dir = cfg$paths$comparison) {
   sequence_groups <- fast_sequence_groups(train)
   records <- list()
   index <- 0L
+  # use the same subsamples and fold seeds as the empirical model comparison
+  # fit on each training fold and score only its held-out validation rows
   for (size in cfg$evaluation$sizes) {
     for (repetition in seq_len(cfg$evaluation$repetitions)) {
       seed <- cfg$seed + size * 1000L + repetition
@@ -102,6 +116,8 @@ run_bayesian_cv <- function(cfg, output_dir = cfg$paths$comparison) {
       message("bayesian cv: size ", size, ", repetition ", repetition, " done")
     }
   }
+  # summarize cv scores by sample size, model and prior strength
+  # these tables describe training cv rather than final test performance
   results <- do.call(rbind, records)
   groups <- unique(results[c("sample_size", "model", "kappa")])
   summary <- do.call(rbind, lapply(seq_len(nrow(groups)), function(i) {

@@ -18,7 +18,7 @@ score_pwm <- function(sequence, pwm, background) {
 }
 
 
-# scan PWM across a sequence and return the best score and position
+# scan pwm across a sequence and return the best score and position
 scan_pwm <- function(sequence, pwm, background) {
     sequence <- toupper(sequence)
     check_sequence(sequence)
@@ -63,7 +63,7 @@ scan_pwm <- function(sequence, pwm, background) {
     )
 }
 
-# load JASPAR PWM and convert counts to probabilities
+# load jaspar pwm and convert counts to probabilities
 load_jaspar_pwm <- function(pwm_file, pseudocount = 1) {
 
     lines <- readLines(pwm_file)
@@ -92,7 +92,7 @@ load_jaspar_pwm <- function(pwm_file, pseudocount = 1) {
     return(pwm_probs)
 }
 
-# Count motifs in aligned sequences
+# count motifs in aligned sequences
 count_motifs <- function(sequences) {
 
     if (length(sequences) == 0) {
@@ -128,7 +128,7 @@ count_motifs <- function(sequences) {
     return(counts)
 }
 
-# Estimate probabilities of a PWM from counts
+# estimate probabilities of a pwm from counts
 estimate_pwm_probs <- function(counts, pseudocount = 1) {
 
     if (pseudocount < 0 || !is.finite(pseudocount)) {
@@ -151,7 +151,7 @@ estimate_pwm_probs <- function(counts, pseudocount = 1) {
     return(probabilities)
 }
 
-# Align positive sequences using the reference PWM
+# align positive sequences using the reference pwm
 align_motifs <- function(data, pwm, background) {
 
     if (any(data$label != "positive")) {

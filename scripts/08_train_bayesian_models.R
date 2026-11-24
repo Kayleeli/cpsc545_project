@@ -1,3 +1,6 @@
+# fit both bayesian models using strengths chosen from training cv
+# supply the pwm strength first and the dinucleotide strength second
+
 for (name in c("data_processing", "sequence_utils", "pwm_model", "dinucleotide_model",
   "cross_validation", "fast_evaluation", "bayesian_models")) {
   source(file.path("R", paste0(name, ".R")))

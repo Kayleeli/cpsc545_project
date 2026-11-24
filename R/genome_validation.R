@@ -1,5 +1,5 @@
-# Expected lengths of the 24 primary hg38 chromosomes
-# From https://hgdownload.soe.ucsc.edu/goldenpath/hg38/bigZips/hg38.chrom.sizes
+# expected lengths of the 24 primary hg38 chromosomes
+# from https://hgdownload.soe.ucsc.edu/goldenpath/hg38/bigzips/hg38.chrom.sizes
 HG38_PRIMARY_LENGTHS <- c(
   chr1 = 248956422, chr2 = 242193529, chr3 = 198295559,
   chr4 = 190214555, chr5 = 181538259, chr6 = 170805979,
@@ -19,12 +19,14 @@ validate_hg38_index <- function(index, peaks) {
   chromosomes <- canonical_chromosome(sub("[[:space:]].*$", "", index$desc))
   primary <- !is.na(chromosomes)
   expected <- HG38_PRIMARY_LENGTHS[chromosomes[primary]]
+
   # verify primary chromosome names and lengths match hg38 reference
   if (anyDuplicated(chromosomes[primary]) || !setequal(names(expected), names(HG38_PRIMARY_LENGTHS)) ||
       !all(index$seqlength[primary] == expected)) {
     stop("FASTA primary chromosome names or lengths disagree with UCSC hg38.")
   }
   limits <- unname(HG38_PRIMARY_LENGTHS[peaks$chromosome])
+
   # verify peak coordinates fall within chromosome boundaries
   if (!length(limits) || anyNA(limits) || any(peaks$start < 1L | peaks$end > limits)) {
     stop("Peaks do not fit within GRCh38 primary chromosome bounds.")
@@ -43,6 +45,7 @@ audit_peak_exclusion <- function(windows, peaks, cfg) {
     intervals <- peaks[peaks$chromosome == chr, ]
     query <- IRanges::IRanges(negative$start, negative$end)
     subject <- IRanges::IRanges(intervals$start, intervals$end)
+
     # check that negative windows do not overlap any encode peaks
     if (any(IRanges::countOverlaps(query, subject) != 0L)) stop("Negative overlaps an ENCODE peak: ", chr)
   }
@@ -55,6 +58,7 @@ audit_peak_exclusion <- function(windows, peaks, cfg) {
 #' @param batch number of input lines per bounded read
 #' @return paths created, invisibly. the caller owns cleanup
 shard_primary_fasta <- function(fasta, shards, batch = 100000L) {
+
   # validate fasta sharding parameters and paths
   if (!whole(batch, 1L) || !length(shards) || anyDuplicated(names(shards)) ||
       anyDuplicated(shards) || any(file.exists(shards))) stop("Invalid FASTA shard paths or batch.")
@@ -75,6 +79,7 @@ shard_primary_fasta <- function(fasta, shards, batch = 100000L) {
         current <- canonical_chromosome(name)
         if (!current %in% names(shards)) current <- NA_character_
         if (!is.na(current)) {
+
           # verify chromosome records are not duplicated in fasta
           if (current %in% seen) stop("Duplicate FASTA chromosome: ", current)
           seen <- c(seen, current)
@@ -87,6 +92,7 @@ shard_primary_fasta <- function(fasta, shards, batch = 100000L) {
       }
     }
   }
+
   # ensure all required primary chromosomes are present in fasta
   if (!setequal(seen, names(shards))) stop("FASTA lacks one or more required primary chromosomes.")
   invisible(shards)
@@ -102,6 +108,7 @@ prepare_hg38_sequences <- function(peaks, fasta, cfg) {
   shards <- setNames(tempfile(pattern = paste0("hg38-", chromosomes, "-"), fileext = ".fa",
                              tmpdir = dirname(fasta)), chromosomes)
   on.exit(unlink(shards))
+
   # shard large fasta files on windows platforms to handle limits
   if (.Platform$OS.type == "windows" && file.size(fasta) > .Machine$integer.max) {
     message("Reading the verified FASTA as temporary primary chromosome records.")

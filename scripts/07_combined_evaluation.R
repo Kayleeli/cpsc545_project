@@ -1,3 +1,5 @@
+# compare mixture weights with grouped training cv
+
 for (name in c("data_processing", "sequence_utils", "pwm_model", "dinucleotide_model",
   "cross_validation", "model_evaluation", "fast_evaluation")) {
   source(file.path("R", paste0(name, ".R")))
