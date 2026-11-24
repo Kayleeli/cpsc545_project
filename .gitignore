@@ -15,3 +15,7 @@
 !.gitkeep
 
 /report/final_report/generated/
+
+/results/final_evaluation/frozen_models/
+/results/final_evaluation/test_evaluation/scores/
+/results/final_evaluation/*.rds
