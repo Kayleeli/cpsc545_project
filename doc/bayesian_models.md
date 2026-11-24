@@ -13,9 +13,27 @@ From aligned training instances, call `fit_bayesian_pwm()` or `fit_bayesian_dinu
 For a full training-partition fit, supply both strengths explicitly:
 
 ```sh
-Rscript scripts/08_fit_bayesian_models.R 10 10
+Rscript scripts/08_train_bayesian_models.R 10 10
 ```
 
 The numbers above are an execution example, not selected parameters. Choose each strength using training CV before using the saved models for final evaluation. The script supports `CTCF_CONFIG`, checks the motif checksum and training membership, and reads only `train.rds`. It saves the PWM and dinucleotide objects under `paths.models/bayesian`, including the prior, strength, background, raw counts and training provenance.
 
 This implements the two model estimators and their scoring. Automatic CV selection and final-test evaluation are separate workflow stages. The existing comparison scripts and their result tables are unchanged.
+
+## where the files fit in the dag
+
+Script numbers give execution order, not DAG block numbers. Reusable model definitions live under `R/`; runnable steps live under `scripts/`.
+
+| file | dag block | what it does |
+| --- | --- | --- |
+| `scripts/01_download_data.R` | 1. input data | gets the pinned input files |
+| `scripts/02_prepare_sequences.R` | 2. sequence preparation | prepares positive and matched negative windows |
+| `scripts/03_create_splits.R` | 2. sequence preparation | separates training and test chromosomes |
+| `scripts/04_train_pwm.R` | 3. training and cv | trains the empirical pwm |
+| `scripts/05_train_dinucleotide_markov.R` | 3. training and cv | trains the empirical dinucleotide model |
+| `scripts/06_compare_pwm_dinucmarkov.R` | 3. training and cv | compares pwm and dinucleotide using grouped cv |
+| `scripts/07_combined_evaluation.R` | 3. training and cv | scores mixture weights using grouped cv, not the final test set |
+| `scripts/08_train_bayesian_models.R` | 3. training and cv | trains both bayesian models using supplied strengths |
+| `R/bayesian_models.R` | shared model code | defines the estimators and batched scoring functions |
+
+For the remaining stages, use names that say what runs: `09_tune_model_parameters_cv.R`, `10_refit_selected_models.R`, `11_evaluate_test_set.R`, and `12_generate_results.R`. These are planned names, not scripts that exist yet. A script should use `cv` only when it actually does cross-validation, and `test_set` only when it performs the frozen final evaluation.

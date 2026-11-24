@@ -4,7 +4,7 @@ for (name in c("data_processing", "sequence_utils", "pwm_model", "dinucleotide_m
 }
 args <- commandArgs(TRUE)
 if (length(args) != 2L) {
-  stop("usage: 08_fit_bayesian_models.R pwm_kappa dinucleotide_kappa; choose strengths using training cv")
+  stop("usage: 08_train_bayesian_models.R pwm_kappa dinucleotide_kappa; choose strengths using training cv")
 }
 strengths <- suppressWarnings(as.numeric(args))
 if (any(!is.finite(strengths)) || any(strengths < 0)) stop("both strengths must be finite and non-negative")
