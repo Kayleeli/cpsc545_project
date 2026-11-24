@@ -10,10 +10,12 @@ writeLines(source[seq.int(start + 1L, end - 1L)], input, useBytes = TRUE)
 
 # use an existing browser when supplied, otherwise use the cli default
 options <- c("-i", shQuote(input), "-o", "doc/workflow_dag.png",
-  "-b", "white", "-w", "1800", "-s", "2")
+  "-b", "white", "-w", "1800", "-s", "3")
 theme <- tempfile(fileext = ".json")
 jsonlite::write_json(list(theme = "default", themeVariables = list(
-  clusterBkg = "#fcfcfc", clusterBorder = "#777777", fontFamily = "Arial")),
+  clusterBkg = "#fcfcfc", clusterBorder = "#777777", fontFamily = "Arial",
+  fontSize = "16px"), flowchart = list(nodeSpacing = 20, rankSpacing = 40,
+  padding = 16, wrappingWidth = 440)),
   theme, auto_unbox = TRUE)
 options <- c(options, "-c", shQuote(theme))
 browser <- Sys.getenv("MERMAID_BROWSER")
