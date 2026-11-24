@@ -1,6 +1,6 @@
 # Scientific workflow
 
-This diagram shows the intended workflow. The Bayesian models, parameter selection and refitting, and final evaluation are planned stages.
+This diagram shows the intended workflow. Both Bayesian model estimators are implemented. Automatic parameter selection and refitting after CV, and final evaluation are still planned stages.
 
 ```mermaid
 flowchart TB
