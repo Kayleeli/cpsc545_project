@@ -43,3 +43,4 @@ paths:
   evaluation: results/metrics
   figures: results/figures
   tables: results/tables
+  comparison: results/comparison

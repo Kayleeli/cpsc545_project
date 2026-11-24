@@ -8,7 +8,7 @@ args <- commandArgs(trailingOnly = TRUE)
 if (length(args) && !identical(args, "--download-genome")) {
   stop("Usage: 01_download_data.R [--download-genome]")
 }
-options(timeout = max(600, getOption("timeout")))
+options(timeout = max(1000, getOption("timeout")))
 
 # set up reference directory
 dir.create(cfg$paths$reference, recursive = TRUE, showWarnings = FALSE)
