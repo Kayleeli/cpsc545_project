@@ -4,11 +4,26 @@ This diagram shows the intended workflow. Both Bayesian model estimators are imp
 
 ![Scientific workflow with five models and a separate test partition](workflow_dag.png)
 
+The PNG is rendered directly from the Mermaid source below using the neutral
+theme, a white background and double resolution. The renderer does not rearrange
+the diagram by hand.
+
+Install the diagram renderer once (Node.js and npm required):
+
+```sh
+npm install --global @mermaid-js/mermaid-cli@11.4.2
+```
+
 Regenerate the PNG from the repository root:
 
 ```sh
 Rscript --vanilla scripts/render_workflow.R
 ```
+
+To use an existing Chrome or Edge installation, set `MERMAID_BROWSER` to its
+executable path before running the script. A local CLI installation can also be
+used by setting `MERMAID_CLI_JS` to its `src/cli.js` path. These settings stay on
+your computer and are not saved in the diagram.
 
 <details>
 <summary>Editable Mermaid source</summary>
