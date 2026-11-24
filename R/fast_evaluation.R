@@ -69,7 +69,8 @@ fast_model_scores <- function(sequences, pwm, background, initial_probs, transit
       output[ids, i + 2L] <- reduce(fast_mixture_scores(p, m, lambda_values[i]))
     }
   }
-  colnames(output) <- c("PWM", "Markov", paste0("lambda_", lambda_values))
+  mixture_names <- if (length(lambda_values)) paste0("lambda_", lambda_values) else character()
+  colnames(output) <- c("PWM", "Markov", mixture_names)
   output
 }
 
