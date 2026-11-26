@@ -1,11 +1,3 @@
-# Scientific workflow
-
-Steps 1 through 4 are complete: all five models have training CV, selected settings,
-frozen refits and reserved-test evaluations. Step 5 figures and the final report remain.
-
-See [the run record](../results/final_evaluation/README.md) for results and
-[the evaluation protocol](final_evaluation.md) for reproduction commands.
-
 ```mermaid
 flowchart TB
     subgraph A["1. Input data"]
@@ -18,7 +10,7 @@ flowchart TB
         prep --> split
     end
 
-    subgraph C["3. Training and CV - training data only (complete)"]
+    subgraph C["3. Training and CV - training data only"]
         train["Shared training subsamples<br/>Same groups and folds for all models"]
 
         subgraph CV["Grouped 5-fold CV"]
@@ -36,7 +28,7 @@ flowchart TB
             align --> M --> score
         end
 
-        freeze["Select settings using CV<br/>Refit on the training subsample<br/>Freeze models<br/>(complete)"]
+        freeze["Select settings using CV<br/>Refit on the training subsample<br/>Freeze models"]
         train --> CV --> freeze
     end
 
@@ -44,11 +36,11 @@ flowchart TB
         test["Reserved test chromosomes<br/>No shared regions or duplicate windows<br/>Never used for fitting<br/>Never used for motif or parameter selection"]
     end
 
-    subgraph D["4. Final evaluation - complete"]
+    subgraph D["4. Final evaluation"]
         evaluate["Frozen models and reserved test windows<br/>Scan both DNA strands<br/>Calculate AUROC and AUPRC"]
     end
 
-    subgraph E["5. Results - remaining"]
+    subgraph E["5. Results"]
         results["Compare models across training sizes<br/>Final figures and report"]
     end
 
