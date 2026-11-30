@@ -19,3 +19,9 @@
 /results/final_evaluation/frozen_models/
 /results/final_evaluation/test_evaluation/scores/
 /results/final_evaluation/*.rds
+/results/reproduction_run/
+/results/reproduction_inputs/
+/results/run_logs/
+/results/replay_*/
+/results/final_evaluation/report/comparison_tables.md
+/results/new_run/

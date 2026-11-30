@@ -1,0 +1,28 @@
+{
+  "source": {
+    "R/learning_figures.R": "601bf51caf777c159c417f147c5eed31",
+    "R/figure_theme.R": "82c17028f64d98c2fb5576ffc70c9b57"
+  },
+  "inputs": {
+    "results/final_evaluation/test_evaluation/test_metrics.csv": "b8d7f2c841da646534ac7484ed873715",
+    "results/final_evaluation/validation_checks/fixed_jaspar_reference.csv": "2333d72bdc0bda043778631749346be0",
+    "results/final_evaluation/validation_checks/audit_manifest.json": "f77890252f903e4b64bedde55da555ba",
+    "results/final_evaluation/test_evaluation/test_manifest.json": "433758d1986caf076c6e6c808f1a2a3b"
+  },
+  "outputs": {
+    "learning_auprc.pdf": "e5d782d488089a2b8846d9e0032f2a65",
+    "learning_auprc.png": "094d1aa3406d1f304dd6359c9662f818",
+    "learning_auprc.svg": "9d111998549ad513f595e906e44c6a71",
+    "learning_auprc.tiff": "4774331c7ed1d3e9c4164dbbce5469f3",
+    "learning_auroc.pdf": "52f69dac92ee3b3b3c4b6d7ae1a9499f",
+    "learning_auroc.png": "1ba3c46747492ecbfdac06e370cd99f6",
+    "learning_auroc.svg": "1ed57b3518c6b019af052ad9599fcf6d",
+    "learning_auroc.tiff": "4a73efec847c20d0d0b2e7c5a538b402"
+  },
+  "reference": "fixed JASPAR PWM; no fitting or tuning on project data",
+  "uncertainty": "95% regression confidence ribbons; fixed reference has no training-run interval",
+  "trend": "descriptive linear fits against log10 training size; no model selection",
+  "font": "Arial",
+  "width_mm": 183,
+  "png_dpi": 600
+}

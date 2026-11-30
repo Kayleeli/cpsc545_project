@@ -8,19 +8,20 @@
     "protocol.json": "48406e726a479e0f21234237eba257e9"
   },
   "source": {
-    "scripts/12_report_results.R": "30c0d440abaa7883971a68fffd25c6df"
+    "scripts/12_report_results.R": "23ad51056a1721b3e9560930321567ad",
+    "R/report.R": "989ccebff41a5e389ca01f58b9f2c07e"
   },
   "outputs": {
     "comparison_tables.md": "e877d3b64a6ca369eb67e84041f0bddc",
     "cv_selection_frequency.csv": "ba3661ce42da7ff64a01a5774840c448",
-    "cv_selection_frequency.pdf": "7b931861d193b09933d785c3523a721e",
+    "cv_selection_frequency.pdf": "8453c2c4ddd8418fb9f2586f0a4a2624",
     "cv_selection_frequency.png": "ba0550b40ed5c79a046cb63df3daa1d7",
     "model_comparison.csv": "787c4b24f5b3c4870b90e19272a3ab97",
     "paired_pwm_differences.csv": "fc3c286d39a2c1edc2111d8a1fc8bad7",
-    "paired_pwm_gains.pdf": "2ece32c8069ce4406e3d65b697f2bd77",
+    "paired_pwm_gains.pdf": "10220169c4413d911f8bcdaca819412e",
     "paired_pwm_gains.png": "2ed974d58fc6b701c3ca0723307c62a9",
     "paired_pwm_summary.csv": "86183c5ef3ecf26dabf20750b80cf173",
-    "test_learning_curves.pdf": "3666beac7481bbb0f078ddfc01510dc0",
+    "test_learning_curves.pdf": "43d78dd14ccfe17140e5df060f66ef7e",
     "test_learning_curves.png": "b65f79e9bfe714f3892d5c4a72dc3be5"
   },
   "model_changes": false,
@@ -34,5 +35,5 @@
     "BayesianDinucleotide": "#625D0A"
   },
   "error_bars": "one sd across training subsamples",
-  "elapsed_seconds": 2.22
+  "elapsed_seconds": 2.86
 }

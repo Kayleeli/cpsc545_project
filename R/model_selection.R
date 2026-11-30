@@ -110,12 +110,13 @@ refit_selected_models <- function(instances, prior, settings, cfg) {
     background = background, motif_length = nrow(prior))
 }
 
-# run fresh training cv, select settings and freeze every refit before opening the test set
+# select from saved training cv and freeze every refit before opening the test set
 run_select_refit_freeze <- function(cfg, output_dir = "results/final_evaluation") {
   started <- proc.time()[["elapsed"]]
   protocol <- final_protocol(cfg)
   previous_collation <- use_experiment_collation(cfg)
   on.exit(Sys.setlocale("LC_COLLATE", previous_collation), add = TRUE)
+  cv_record <- read_cv_inputs(cfg)
   if (dir.exists(output_dir)) stop("use a new output directory so an existing experiment is not overwritten")
   train_path <- file.path(cfg$paths$splits, "train.rds")
   prior_path <- file.path(cfg$paths$reference, paste0(cfg$jaspar$motif_id, ".jaspar"))
@@ -129,16 +130,19 @@ run_select_refit_freeze <- function(cfg, output_dir = "results/final_evaluation"
   prior <- load_jaspar_pwm(prior_path, cfg$pwm_pseudocount)
   if (nrow(prior) != cfg$motif_length) stop("the motif width differs from the configuration")
   code_paths <- c(sort(list.files("R", pattern = "[.]R$", full.names = TRUE)),
-    "scripts/10_select_refit_freeze.R", "scripts/11_evaluate_frozen_models.R", "renv.lock")
+    "scripts/10_select_refit_freeze.R", "scripts/11_evaluate_frozen_models.R",
+    "renv.lock")
   code_hashes <- experiment_code_hashes(code_paths)
   dir.create(output_dir, recursive = TRUE)
   jsonlite::write_json(list(protocol = protocol, config = bayesian_manifest_config(cfg)),
     file.path(output_dir, "protocol.json"), pretty = TRUE, auto_unbox = TRUE)
 
-  # recompute cv into this experiment without changing the earlier comparison tables
+  # snapshot verified cv outputs; final refits still use each complete training subsample
   cv_dir <- file.path(output_dir, "training_cv")
-  run_fast_comparison(cfg, cv_dir)
-  run_bayesian_cv(cfg, cv_dir)
+  dir.create(cv_dir)
+  files <- c(names(cv_record$files), "bayesian_cv_manifest.json", "cv_inputs.json")
+  if (!all(file.copy(file.path(cfg$paths$comparison, files), cv_dir))) stop("could not snapshot cv inputs")
+  jsonlite::write_json(cv_record, file.path(cv_dir, "upstream_training.json"), pretty = TRUE, auto_unbox = TRUE)
   combined <- read.csv(file.path(cv_dir, "combined_fold_metrics.csv"))
   bayesian <- read.csv(file.path(cv_dir, "bayesian_fold_metrics.csv"))
   selected <- select_training_settings(combined, bayesian, protocol)

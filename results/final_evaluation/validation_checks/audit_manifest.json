@@ -1,0 +1,70 @@
+{
+  "stage": "post_hoc_validation_checks",
+  "seed": 20261129,
+  "bootstrap_draws": 2000,
+  "interval_estimand": "equal-chromosome mean metric difference averaged over fixed training repetitions",
+  "uncertainty": "exploratory percentile intervals conditional on frozen fits; six chromosomes; not multiplicity adjusted",
+  "models_refitted": false,
+  "cached_evaluations_verified": 500,
+  "fixed_prior_rescored": true,
+  "inputs": {
+    "train": "e853c113d669132666ea4c4451617fd4",
+    "test": "0d164b162de4b31c5711efc14a155115",
+    "prior": "6a3646a4117f2e86bac009175bf8ed55",
+    "frozen_manifest": "6357a898741161bbed1c24e85f847f49"
+  },
+  "source": {
+    "scripts/14_validate_results.R": "d7b28aa56a2873f4e638d6cda9b2d8f6",
+    "R/report.R": "989ccebff41a5e389ca01f58b9f2c07e",
+    "R/validation.R": "8263f9c0914aebd21d22c663550702b4"
+  },
+  "outputs": {
+    "chromosome_effects_1000.pdf": "841f583f28ed9cac50b9f0bc1620950e",
+    "chromosome_effects_1000.png": "b729a5ff7aef38301feaa60350e28aa4",
+    "chromosome_effects_1000.svg": "ed576d6a5578d949ebb7c2dd41ef523b",
+    "chromosome_means.csv": "4285896667fa97bf7aa40919f8696038",
+    "chromosome_metrics.csv": "9bce8afa2bb4ee2e069121bccddb6d4b",
+    "chromosome_pwm_differences.csv": "bf860f7fa8e53c728ef1db559e1f19ff",
+    "constant_reference.csv": "b7b6ce63a17f4c198af2335df7a7e310",
+    "exploratory_intervals.csv": "af62de20be5c75331ed8c34fcc7a66c8",
+    "fixed_jaspar_reference.csv": "2333d72bdc0bda043778631749346be0",
+    "partition.csv": "0ae319b8af33455b005df950262561f3",
+    "peak_filter_counts.csv": "6386109c9dcbc86ddca6b830e450e054",
+    "preprocessing_qc.csv": "e74434413057980e10dae03b0ae24710",
+    "session_info.txt": "ad6cff80a9cf5c946310a999d5730f6a",
+    "chromosome_effects_100.pdf": "8c927ae76a9af13e2d211eb7c2c8b060",
+    "chromosome_effects_100.png": "3cfd7965c6ec2b76ba79a505ad61759f",
+    "chromosome_effects_100.svg": "b73a20d2dcc086d282f67dfbbc3b97dd",
+    "chromosome_effects_250.pdf": "7e4580a9c21fb0f51d2aaae7700c3094",
+    "chromosome_effects_250.png": "b73627f9077a83273e36a7a245461767",
+    "chromosome_effects_250.svg": "4f5f2b7cb5e02a5fb126e9568376bcaa",
+    "chromosome_effects_50.pdf": "a4b75f497086a357d4a510c22138f72a",
+    "chromosome_effects_50.png": "630effb049d1c3211b35268952d3c235",
+    "chromosome_effects_50.svg": "5deacf775393e0fed91d3e8cb7dab75d",
+    "chromosome_effects_500.pdf": "36260bbaa1bc0f2cd6511deeca48b518",
+    "chromosome_effects_500.png": "d6e4cc95e20671e4ab5f917fe431e1a4",
+    "chromosome_effects_500.svg": "2a7a53cbe4db6b3074aaff98623baba0"
+  },
+  "source_before_readability_refactor": {
+    "scripts/14_validate_results.R": "7459c9d53c151a1c3521421cf71e840e"
+  },
+  "verification_scope": "readability refactor checked against saved tables and one cached bundle; full audit and reference scoring not rerun",
+  "naming_cleanup": "names and references updated only; no fitting or scoring rerun",
+  "source_before_style_cleanup": {
+    "scripts/14_validate_results.R": "4fe28887e2b760abd87233b5840c319f"
+  },
+  "style_verification_scope": "saved outputs and focused calculations; no model training or full dna scoring rerun",
+  "spacing_check": "parsed R expressions identical before and after formatting; no analysis rerun",
+  "source_before_helper_move": {
+    "scripts/14_validate_results.R": "09b0b9d4c53cdc36a599b638cca71309",
+    "analysis/report.R": "989ccebff41a5e389ca01f58b9f2c07e",
+    "analysis/validation.R": "49de3a1aa2724a91f2515db8fb0d6708"
+  },
+  "helper_move_verification": "helper paths moved to R; historical freeze checked; no model fitting or full test rescoring repeated",
+  "source_before_all_size_figures": {
+    "scripts/14_validate_results.R": "5831ee2bfe930c421a90e06575591676",
+    "R/report.R": "989ccebff41a5e389ca01f58b9f2c07e",
+    "R/validation.R": "369d1a74fc238973a331dcbcb743d7bd"
+  },
+  "figure_refresh": "all training sizes plotted from saved exploratory_intervals.csv; no refitting or new test scoring"
+}
