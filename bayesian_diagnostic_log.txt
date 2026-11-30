@@ -1,0 +1,103 @@
+- One or more packages recorded in the lockfile are not installed.
+- Use `renv::status()` for more details.
+Required packages are available.
+Configuration loaded.
+Project functions loaded.
+Required input files found.
+Training dataset loaded and validated.
+Number of training sequences: 71526
+
+Kappa values to evaluate:
+ [1] 0e+00 1e-01 5e-01 1e+00 2e+00 5e+00 1e+01 2e+01 5e+01 1e+02 5e+02 1e+03
+
+Running BAYESIAN PILOT.
+
+BAYESIAN CV SETTINGS
+Sample sizes: 50
+Repetitions: 1
+Folds: 5
+Number of kappa values: 12
+Kappa values: 0, 0.1, 0.5, 1, 2, 5, 10, 20, 50, 100, 500, 1000
+Models: Bayesian PWM and Bayesian Dinucleotide
+Metrics: AUPRC and AUROC
+bayesian cv: size 50, repetition 1 done
+bayesian cv finished in 10.26 seconds; tables are in results/comparison/parameter_selection/bayesian_pilot
+
+Bayesian cross-validation completed.
+
+Returned result names:
+[1] "bayesian_fold_metrics"         "bayesian_pwm_metrics"         
+[3] "bayesian_dinucleotide_metrics" "bayesian_summary"             
+
+Result: bayesian_fold_metrics
+  sample_size repetition fold                model kappa     AUPRC AUROC
+1          50          1    1          BayesianPWM   0.0 0.9825758  0.98
+2          50          1    1 BayesianDinucleotide   0.0 1.0000000  1.00
+3          50          1    1          BayesianPWM   0.1 0.9825758  0.98
+4          50          1    1 BayesianDinucleotide   0.1 1.0000000  1.00
+5          50          1    1          BayesianPWM   0.5 0.9904545  0.99
+6          50          1    1 BayesianDinucleotide   0.5 1.0000000  1.00
+  n_training n_validation
+1         40           20
+2         40           20
+3         40           20
+4         40           20
+5         40           20
+6         40           20
+
+Result: bayesian_pwm_metrics
+   sample_size repetition fold       model kappa     AUPRC AUROC n_training
+1           50          1    1 BayesianPWM   0.0 0.9825758  0.98         40
+3           50          1    1 BayesianPWM   0.1 0.9825758  0.98         40
+5           50          1    1 BayesianPWM   0.5 0.9904545  0.99         40
+7           50          1    1 BayesianPWM   1.0 0.9904545  0.99         40
+9           50          1    1 BayesianPWM   2.0 0.9904545  0.99         40
+11          50          1    1 BayesianPWM   5.0 0.9904545  0.99         40
+   n_validation
+1            20
+3            20
+5            20
+7            20
+9            20
+11           20
+
+Result: bayesian_dinucleotide_metrics
+   sample_size repetition fold                model kappa AUPRC AUROC
+2           50          1    1 BayesianDinucleotide   0.0     1     1
+4           50          1    1 BayesianDinucleotide   0.1     1     1
+6           50          1    1 BayesianDinucleotide   0.5     1     1
+8           50          1    1 BayesianDinucleotide   1.0     1     1
+10          50          1    1 BayesianDinucleotide   2.0     1     1
+12          50          1    1 BayesianDinucleotide   5.0     1     1
+   n_training n_validation
+2          40           20
+4          40           20
+6          40           20
+8          40           20
+10         40           20
+12         40           20
+
+Result: bayesian_summary
+  sample_size                model kappa mean_AUPRC   sd_AUPRC mean_AUROC
+1          50          BayesianPWM   0.0  0.9501482 0.03129168      0.938
+2          50 BayesianDinucleotide   0.0  0.9062090 0.06824280      0.882
+3          50          BayesianPWM   0.1  0.9501482 0.03129168      0.938
+4          50 BayesianDinucleotide   0.1  0.9128877 0.06136759      0.890
+5          50          BayesianPWM   0.5  0.9517240 0.03345638      0.940
+6          50 BayesianDinucleotide   0.5  0.9158259 0.06315600      0.894
+    sd_AUROC
+1 0.04266146
+2 0.07949843
+3 0.04266146
+4 0.07416198
+5 0.04527693
+6 0.07733046
+
+GENERATED FILES
+[1] "results/comparison/parameter_selection/bayesian_pilot/bayesian_cv_manifest.json"        
+[2] "results/comparison/parameter_selection/bayesian_pilot/bayesian_dinucleotide_metrics.csv"
+[3] "results/comparison/parameter_selection/bayesian_pilot/bayesian_fold_metrics.csv"        
+[4] "results/comparison/parameter_selection/bayesian_pilot/bayesian_pwm_metrics.csv"         
+[5] "results/comparison/parameter_selection/bayesian_pilot/bayesian_summary.csv"             
+
+Output directory: results/comparison/parameter_selection/bayesian_pilot
