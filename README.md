@@ -1,6 +1,10 @@
-# CPSC 545
+# Evaluating PWM-Centered Bayesian Shrinkage for CTCF Binding-Site Prediction Under Limited Training Data
 
-This is the code repository for our CPSC 545 project.
+Authors: Myla Shakarriz and Kaylee Li
+Affiliation: University of British Columbia, Vancouver, BC, Canada
+Course: CPSC 545, 2026
+
+This repository contains the source code, analysis workflows, results, and instructions for reproducing the analyses. The final project report has been submitted separately via Canvas.
 
 - [Final figures and tables](results/final_results)
 - [Reproduction guide](doc/reproducible_result.md)
