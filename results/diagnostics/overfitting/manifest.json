@@ -1,0 +1,50 @@
+{
+  "scope": "exploratory training-only overfitting diagnostic",
+  "final_test_accessed": false,
+  "training_sizes": [50, 100, 250, 500, 1000],
+  "validation_positives_per_panel": 250,
+  "panel_count": 5,
+  "draws_per_size": 20,
+  "draws_per_panel_per_size": [4, 4, 4, 4, 4],
+  "grouping": "matched pairs and overlap groups joined by exact or reverse-complement window duplicates",
+  "outer_checks_passed": 100,
+  "inner_checks_passed": 500,
+  "prior": "MA0139.1",
+  "kappa_grid": [0, 0.1, 0.5, 1, 2, 5, 10, 20, 50, 100, 500, 1000],
+  "selection": {
+    "primary_metric": "mean fold AUPRC",
+    "tie_rule": "smallest parameter within tolerance of the best mean AUPRC",
+    "tie_tolerance": 1e-12
+  },
+  "seed": 2026,
+  "collation": "English_Canada.utf8",
+  "input_md5": {
+    "config": "2faf1ca1ccd1efef2b6690c9a8bc633e",
+    "train": "e853c113d669132666ea4c4451617fd4",
+    "prior": "6a3646a4117f2e86bac009175bf8ed55"
+  },
+  "git_base_commit": "0bfe6468576481e203fe1e507875a11469606075",
+  "code_md5": {
+    "R/data_processing.R": "ffab96b1971228fc026bacf5fec9f0a7",
+    "R/sequence_utils.R": "d8b97423689a6e0cf9ba292dd79d17a9",
+    "R/pwm_model.R": "1aabc938aa567432d88409e9f20fb768",
+    "R/dinucleotide_model.R": "c9666bb7acc679114585014b68127840",
+    "R/cross_validation.R": "f3b328df1747484f709354e70238fc8e",
+    "R/model_evaluation.R": "e98a272b6c8c278eba252ae822731910",
+    "R/fast_evaluation.R": "364f392e3a97d105b9794b5a8df3a506",
+    "R/bayesian_models.R": "9ac67c856992c80f41600f61a08fd224",
+    "R/bayesian_cv.R": "79ad0a259e594ab45e34410c004360dd",
+    "R/model_selection.R": "3f4a10d649aa3357b92fea52457aab42",
+    "scripts/check_overfitting.R": "4e4f72bdb850ad4a2b8821b810dd7ad3",
+    "renv.lock": "884b3dbe7ee714c22c1b756ab8850861"
+  },
+  "workers": 6,
+  "packages": {
+    "Biostrings": "2.78.0",
+    "PRROC": "1.4",
+    "yaml": "2.3.12",
+    "jsonlite": "2.0.0"
+  },
+  "r_version": "R version 4.5.0 (2025-04-11 ucrt)",
+  "elapsed_seconds": 80.53
+}

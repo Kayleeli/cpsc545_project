@@ -52,6 +52,16 @@ The reference tables and main figure use verified existing study outputs. The or
 
 To regenerate the shared figure collection from the reference results, run `Rscript scripts/16_plot_results.R` from the repository root with the default environment. It writes directly to `results/final_results/figures/`. A named run writes the same four subfolders inside its own `final_results/figures/` directory.
 
+## Exploratory overfitting check
+
+- Compare dinucleotide and Bayesian dinucleotide at 50, 100, 250, 500, and 1,000 positive training examples. Each size uses 20 matched draws and the same five validation panels from the training chromosomes. The prior is tuned inside each draw.
+- The mean AUPRC gap reduction was 0.0413 at 50 positives and 0.0002 at 1,000. The validation AUPRC gain fell from 0.0254 to approximately zero. See the [saved results](../results/diagnostics/overfitting).
+- After preparing the inputs, run this from the repository root. The optional last argument sets the number of workers. The final test set stays outside this check.
+
+~~~sh
+Rscript scripts/check_overfitting.R results/runs/overfitting_replay 4
+~~~
+
 ## Saved result record
 
 - Low-data outputs reuse 500 fits from commit `1dd7cd5`. Myla’s original full-data results are from `5959259`.
