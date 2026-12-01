@@ -11,7 +11,7 @@ path <- file.path(cfg$paths$raw, paste0(cfg$encode$peak_file, ".bed.gz"))
 verify_file(path, cfg$encode$md5, cfg$encode$bytes)
 
 # check that reference grch38 fasta file exists
-if (!file.exists(cfg$genome$fasta)) stop("GRCh38 FASTA missing. See docs/data_sources.md.")
+if (!file.exists(cfg$genome$fasta)) stop("GRCh38 FASTA missing. See doc/reproducible_result.md.")
 
 # verify genome fasta file and retrieve its md5 checksum
 genome_md5 <- verify_file(cfg$genome$fasta, cfg$genome$md5)

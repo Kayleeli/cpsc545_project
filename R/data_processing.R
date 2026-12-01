@@ -300,7 +300,7 @@ prepare_sequences <- function(peaks, fasta, cfg, index = NULL) {
   }
 
   if (!file.exists(fasta)) {
-    stop("GRCh38 FASTA missing. See docs/data_sources.md.")
+    stop("GRCh38 FASTA missing. See doc/reproducible_result.md.")
   }
 
   if (is.null(index)) {

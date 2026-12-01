@@ -9,7 +9,7 @@ Five motif models rank 101-bp ENCODE K562 CTCF peak windows against length- and 
 - [Combined performance figure](results/final_results/figures/main/model_performance.pdf) and [caption](results/final_results/figures/main/caption.txt)
 - [Final table for both experiments](results/final_results/tables/model_performance.csv)
 - [Full-data settings and test scores before and after retuning](results/final_results/tables/full_data_original_vs_retuned.csv)
-- [Workflow diagram](doc/workflow_dag.md), [reproduction commands](doc/reproducible_result.md) and [repository map](doc/repository_structure.md)
+- [Workflow diagram](doc/workflow_dag.md) and [reproduction commands](doc/reproducible_result.md)
 
 Bayesian shrinkage raised dinucleotide AUPRC by 0.02350 with 50 training positives and by 0.000073 at full size. The Bayesian PWM had the highest mean AUPRC at 50 and 100 positives. The probability mixture had the highest observed full-data AUPRC (0.95646) and AUROC (0.94641).
 

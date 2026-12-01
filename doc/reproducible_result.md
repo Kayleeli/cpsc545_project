@@ -48,6 +48,12 @@ Rscript scripts/run_analysis.R raw_replay raw
 | 14 | Audit predictions and partitions, compute the fixed JASPAR reference and exploratory chromosome checks. |
 | 15–16 | Generate comparison tables and figures. Panels a/c show the low-data curves. Panels b/d show the five full-data fits. |
 
-The reference tables and main figure use verified existing study outputs. The original full-data fit used tuning from 1,000 positives. Its results are preserved for provenance. See results/runs/reference/provenance/sources.md for source identities and validation scope.
+The reference tables and main figure use verified existing study outputs. The original full-data fit used tuning from 1,000 positives. Its results are preserved for provenance.
 
 To regenerate the shared figure collection from the reference results, run `Rscript scripts/16_plot_results.R` from the repository root with the default environment. It writes directly to `results/final_results/figures/`. A named run writes the same four subfolders inside its own `final_results/figures/` directory.
+
+## Saved result record
+
+- Low-data outputs reuse 500 fits from commit `1dd7cd5`. Myla’s original full-data results are from `5959259`.
+- Full-data retuning used training-only CV after the original evaluation. A replay reproduced all 89,410 scores on the shared holdout.
+- The historical full-data training checksum differs from the reference copy. All 35,763 positive IDs match in order. The historical negative rows remain unverified.

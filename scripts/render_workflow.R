@@ -31,7 +31,7 @@ if (nzchar(cli)) {
   status <- system2("node", c(shQuote(cli), options))
 } else {
   command <- Sys.which("mmdc")
-  if (!nzchar(command)) stop("install mermaid cli as described in doc/workflow_dag.md")
+  if (!nzchar(command)) stop("install mermaid cli before rendering the workflow")
   status <- system2(shQuote(command), options)
 }
 unlink(c(input, config, theme))
