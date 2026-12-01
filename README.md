@@ -1,21 +1,41 @@
-# CTCF binding-site prediction under limited and full training data
+# CPSC 545
 
-Five motif models rank 101-bp ENCODE K562 CTCF peak windows against length- and GC-matched genomic controls. The low-data experiment uses 50, 100, 250, 500 and 1,000 training positives with 20 draws per size. The full-data experiment uses all 35,763 training positives with one grouped five-fold tuning run.
+This is the code repository for our CPSC 545 project.
 
-## Main results
+- [Final figures and tables](results/final_results)
+- [Reproduction guide](doc/reproducible_result.md)
+- [Workflow diagram](doc/workflow_dag.md)
+- [Analysis scripts](scripts)
 
-[Browse all figures](results/final_results/figures), including the combined main figure, training CV, low-data detail and exploratory chromosome checks.
-
-- [Combined performance figure](results/final_results/figures/main/model_performance.pdf) and [caption](results/final_results/figures/main/caption.txt)
-- [Final table for both experiments](results/final_results/tables/model_performance.csv)
-- [Full-data settings and test scores before and after retuning](results/final_results/tables/full_data_original_vs_retuned.csv)
-- [Workflow diagram](doc/workflow_dag.md) and [reproduction commands](doc/reproducible_result.md)
-
-Bayesian shrinkage raised dinucleotide AUPRC by 0.02350 with 50 training positives and by 0.000073 at full size. The Bayesian PWM had the highest mean AUPRC at 50 and 100 positives. The probability mixture had the highest observed full-data AUPRC (0.95646) and AUROC (0.94641).
-
-## Study design
-
-Both experiments use fixed JASPAR MA0139.1 alignment, the same five model definitions and the same reserved test chromosomes. The full-data analysis retunes the mixture weight and Bayesian prior concentrations using training-fold AUPRC. Groups sharing an identical or reverse-complement sequence stay together during full-data CV. The low-data results retain their original validated folds.
-
-Test performance describes peak-window discrimination in one K562 experiment. The full-data retuning was added after earlier test results had been seen. It extends the analysis on the same holdout and provides no independent validation. Across-draw intervals describe variation in training draws conditional on that holdout.
-[Training and tuning figures 1–3, with captions](results/final_results/figures/training_cv)
+```text
+R/                          model, analysis and plotting functions
+  frozen_source/            code snapshots for archived results
+config/                     analysis settings and input paths
+data/                       prepared-data archive
+  raw/                      downloaded study inputs
+  reference/                genome and motif files
+  processed/                prepared sequence windows
+  splits/                   training and test partitions
+doc/                        reproduction guide and workflow diagram
+renv/                       R dependency setup
+scripts/                    numbered analysis stages and run commands
+tests/                      automated checks
+results/
+  final_results/
+    figures/
+      main/                 combined low-data and full-data figure
+      training_cv/          validation performance and tuning
+      low_data/             learning curves and per-draw results
+      chromosome_checks/    exploratory chromosome comparisons
+    tables/                 combined and experiment-specific results
+  runs/reference/           saved analysis used to rebuild results
+    cv/                     low-data and full-data tuning records
+    low_data/               held-out scores across training draws
+    full_data/              full-training models and held-out scores
+    comparisons/            fixed-motif and retuning comparisons
+    preprocessing/          sequence and split checks
+    provenance/             seed, input hashes and software versions
+  comparison/               original cross-validation tables
+  final_evaluation/          original low-data outputs and checks
+  history/                   original full-training figure and scores
+```
