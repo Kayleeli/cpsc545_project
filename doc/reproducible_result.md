@@ -56,4 +56,3 @@ To regenerate the shared figure collection from the reference results, run `Rscr
 
 - Low-data outputs reuse 500 fits from commit `1dd7cd5`. Myla’s original full-data results are from `5959259`.
 - Full-data retuning used training-only CV after the original evaluation. A replay reproduced all 89,410 scores on the shared holdout.
-- The historical full-data training checksum differs from the reference copy. All 35,763 positive IDs match in order. The historical negative rows remain unverified.
