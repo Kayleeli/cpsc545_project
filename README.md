@@ -1,8 +1,10 @@
 # Evaluating PWM-Centered Bayesian Shrinkage for CTCF Binding-Site Prediction Under Limited Training Data
 
-Authors: Myla Shakarriz and Kaylee Li
-Affiliation: University of British Columbia, Vancouver, BC, Canada
-Course: CPSC 545, 2026
+- **Authors:** Myla Shakarriz and Kaylee Li  
+- **Affiliation:** University of British Columbia, Vancouver, BC, Canada  
+- **Course:** CPSC 545
+
+## Overview
 
 This repository contains the source code, analysis workflows, results, and instructions for reproducing the analyses. The final project report has been submitted separately via Canvas.
 
