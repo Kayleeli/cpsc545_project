@@ -1,5 +1,5 @@
 root <- Sys.getenv("CTCF_FINAL_DIR", "results/final_evaluation")
-out <- file.path(root, "report_figures")
+out <- figure_dir("low_data")
 source("R/figure_theme.R")
 metrics <- c("AUPRC", "AUROC")
 path <- file.path(root, "test_evaluation/test_metrics.csv")
@@ -8,10 +8,10 @@ record <- fromJSON(file.path(root, "report/report_manifest.json"))
 audit <- fromJSON(file.path(root, "validation_checks/audit_manifest.json"))
 test <- fromJSON(file.path(root, "test_evaluation/test_manifest.json"))
 if (audit$inputs$test != test$test_md5 ||
-  unname(md5sum(ref_path)) != audit$outputs[["fixed_jaspar_reference.csv"]]) {
+  !matches_csv_hash(ref_path, audit$outputs[["fixed_jaspar_reference.csv"]])) {
   stop("reference scores do not match the recorded test evaluation")
 }
-if (unname(md5sum(path)) != record$inputs[["test_evaluation/test_metrics.csv"]]) {
+if (!matches_csv_hash(path, record$inputs[["test_evaluation/test_metrics.csv"]])) {
   stop("saved test metrics changed")
 }
 dat <- read_csv(path, show_col_types = FALSE) |>

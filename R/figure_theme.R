@@ -27,3 +27,22 @@ nms <- c(
   BayesianPWM = "Bayesian\nPWM", BayesianDinucleotide = "Bayesian\ndinucleotide"
 )
 pch <- c(PWM = 16, Markov = 17, Combined = 15, BayesianPWM = 18, BayesianDinucleotide = 25)
+
+figure_dir <- function(group) {
+  run <- Sys.getenv("CTCF_RUN_DIR", "results/runs/reference")
+  base <- if (run == "results/runs/reference") "results" else run
+  file.path(base, "final_results", "figures", group)
+}
+
+# git checkouts may translate line endings in archived csv files
+matches_csv_hash <- function(path, expected) {
+  if (unname(tools::md5sum(path)) == expected) return(TRUE)
+  bytes <- readBin(path, "raw", n = file.size(path))
+  lf <- gsub("\r\n", "\n", rawToChar(bytes), fixed = TRUE)
+  tmp <- tempfile()
+  on.exit(unlink(tmp))
+  any(vapply(c(lf, gsub("\n", "\r\n", lf, fixed = TRUE)), function(txt) {
+    writeBin(charToRaw(txt), tmp)
+    unname(tools::md5sum(tmp)) == expected
+  }, logical(1), USE.NAMES = FALSE))
+}

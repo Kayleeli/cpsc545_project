@@ -23,8 +23,8 @@ record_cv_inputs <- function(cfg) {
     inputs = as.list(setNames(unname(tools::md5sum(inputs)), c("train", "prior"))),
     files = as.list(experiment_hashes(root, files)),
     code = as.list(experiment_code_hashes(c(sort(list.files("R", pattern = "[.]R$", full.names = TRUE)),
-      "scripts/06_compare_pwm_dinucmarkov.R", "scripts/07_combined_evaluation.R",
-      "scripts/08_compare_bayesian_models_cv.R", "renv.lock"))))
+      "scripts/06_cv_low_data_empirical.R", "scripts/07_cv_low_data_mixture.R",
+      "scripts/08_cv_low_data_bayesian.R", "renv.lock"))))
   jsonlite::write_json(record, file.path(root, "cv_inputs.json"), pretty = TRUE, auto_unbox = TRUE)
 }
 

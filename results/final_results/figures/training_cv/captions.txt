@@ -1,0 +1,3 @@
+Figure 1. Mean validation performance at the settings selected by average CV AUPRC for each training size. Bars show one SD across fold scores.
+Figure 2. Mean validation AUPRC across mixture weights. Bars show one SD across fold scores. Dashed lines mark selected weights.
+Figure 3. Mean validation AUPRC for both Bayesian models across all tested prior strengths. Horizontal spacing follows log10(1 + kappa).

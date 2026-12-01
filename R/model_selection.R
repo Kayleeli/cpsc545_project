@@ -130,7 +130,7 @@ run_select_refit_freeze <- function(cfg, output_dir = "results/final_evaluation"
   prior <- load_jaspar_pwm(prior_path, cfg$pwm_pseudocount)
   if (nrow(prior) != cfg$motif_length) stop("the motif width differs from the configuration")
   code_paths <- c(sort(list.files("R", pattern = "[.]R$", full.names = TRUE)),
-    "scripts/10_select_refit_freeze.R", "scripts/11_evaluate_frozen_models.R",
+    "scripts/10_freeze_low_data_models.R", "scripts/13_score_frozen_models.R",
     "renv.lock")
   code_hashes <- experiment_code_hashes(code_paths)
   dir.create(output_dir, recursive = TRUE)

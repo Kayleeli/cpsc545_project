@@ -25,3 +25,12 @@
 /results/replay_*/
 /results/final_evaluation/report/comparison_tables.md
 /results/new_run/
+/results/runs/*/
+!/results/runs/reference/
+
+# local reference exports are published under results/final_results
+/results/runs/reference/figures/
+/results/runs/reference/final_results/
+/results/runs/reference/tables/
+.Rhistory
+.RData
