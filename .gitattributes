@@ -1,2 +1,7 @@
 *.pdf binary
 *.csv text eol=lf
+
+R/frozen_source/** -text
+results/final_evaluation/validation_checks/** -text
+results/final_evaluation/report_figures/** -text
+results/final_evaluation/paper_figures/** -text

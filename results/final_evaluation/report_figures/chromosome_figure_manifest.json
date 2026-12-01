@@ -1,0 +1,36 @@
+{
+  "source": {
+    "scripts/14_validate_results.R": "eee06d619eaaacbe113018568de8b373",
+    "R/figure_theme.R": "82c17028f64d98c2fb5576ffc70c9b57"
+  },
+  "inputs": {
+    "results/final_evaluation/validation_checks/chromosome_pwm_differences.csv": "bf860f7fa8e53c728ef1db559e1f19ff",
+    "results/final_evaluation/validation_checks/exploratory_intervals.csv": "af62de20be5c75331ed8c34fcc7a66c8"
+  },
+  "outputs": {
+    "chromosome_effects_100.pdf": "d0170f78856d95cb7a0d803dbed9913d",
+    "chromosome_effects_100.png": "bd87152665cf87b097a2a29d36ca3f1b",
+    "chromosome_effects_100.svg": "05c330e09714a42f714817f0f57ef97f",
+    "chromosome_effects_100.tiff": "896c3d824ba560c993fb9631390719d4",
+    "chromosome_effects_1000.pdf": "1a9b838458dc67c0a213aa8ed3a6ed99",
+    "chromosome_effects_1000.png": "3471645129caac4b92b51e0bb5b85f63",
+    "chromosome_effects_1000.svg": "c9069a303ffe716c345259ce2613a809",
+    "chromosome_effects_1000.tiff": "218eb925d5d17137358218117b7f6548",
+    "chromosome_effects_250.pdf": "a33958cef977e1cc68bfe531c53c1fe9",
+    "chromosome_effects_250.png": "36ad2c66c8e453875f0b657cceae2e18",
+    "chromosome_effects_250.svg": "631e85e84d7ca6cc0c3986880411a492",
+    "chromosome_effects_250.tiff": "c6afa9f6f9564f61c3549f1666191480",
+    "chromosome_effects_50.pdf": "1f12f6827631b48778dd59642d46a2ef",
+    "chromosome_effects_50.png": "83f61fd68d2e80e2ac3e33602951e891",
+    "chromosome_effects_50.svg": "91baee7c8aaca7f1fca4444ed2026a33",
+    "chromosome_effects_50.tiff": "362be52edd7cf72d3a49ed6ca56be25f",
+    "chromosome_effects_500.pdf": "b720a693ce0c878b575b30ecee0213df",
+    "chromosome_effects_500.png": "36e6444307be6935ca5027dbe05d28d0",
+    "chromosome_effects_500.svg": "1f5c0fce2406ee5cce429511d8fa47c1",
+    "chromosome_effects_500.tiff": "bfb034d5cac7293d1a4358c111496bd5"
+  },
+  "font": "Arial",
+  "width_mm": 183,
+  "png_dpi": 600,
+  "intervals": "paired chromosome bootstrap; conditional on frozen fits; exploratory"
+}

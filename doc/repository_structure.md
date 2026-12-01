@@ -1,77 +1,15 @@
+# Repository structure
 
-# Repository Structure (last updated: up to data splitting)
-
-```text
-cpsc545_project/
-├── R/                              # Reusable R functions
-│   ├── data_acquisition.R          # Download and source validation utilities
-│   ├── data_processing.R           # Data parsing and sequence preparation
-│   ├── genome_validation.R         # GRCh38 validation and sequence extraction
-│   └── cross_validation.R          # Paired data validation and grouping utilities
-│
-├── scripts/                        # Executable data preparation scripts
-│   ├── 01_download_data.R          # Download ENCODE, JASPAR and GRCh38
-│   ├── 02_prepare_sequences.R      # Generate positive and negative DNA windows
-│   └── 03_create_splits.R          # Create chromosome-based train/test split
-│
-├── config/
-│   └── config.yaml                 # Project parameters and file paths
-│
-├── data/                           # Local data (not committed)
-│   ├── raw/
-│   │   ├── .gitkeep
-│   │   └── ENCFF843VHC.bed.gz      # Downloaded ENCODE K562 CTCF peaks
-│   ├── reference/
-│   │   ├── .gitkeep
-│   │   ├── hg38.fa                 # GRCh38 reference genome
-│   │   ├── MA0139.1.jaspar         # JASPAR CTCF motif
-│   │   └── provenance.tsv          # Data source and checksum information
-│   ├── processed/
-│   │   ├── .gitkeep
-│   │   └── windows.rds             # Prepared positive and negative sequences
-│   └── splits/
-│       ├── .gitkeep
-│       ├── train.rds               # Training dataset
-│       ├── test.rds                # Testing dataset
-│       └── membership.tsv          # Split membership information
-│
-├── tests/
-│   ├── testthat.R                  # Test runner
-│   └── testthat/
-│       ├── helper-project.R        # Shared test utilities
-│       └── test_data_processing.R  # Data processing tests
-│
-├── docs/
-│   ├── README.md                   # Setup and reproduction instructions
-│   ├── repository_structure.md     # Repository organization
-│   └── workflow_dag.md             # Scientific workflow diagram
-│
-├── renv/
-│   ├── activate.R                  # Environment activation
-│   ├── settings.json               # renv configuration
-│   ├── .gitignore
-│   └── README.md
-│
-├── .Rprofile                       # Activate renv
-├── .gitattributes
-├── .gitignore                      # Exclude local data and temporary files
-├── renv.lock                       # Locked R package dependencies
-└── LICENSE
-```
-
-Files under `data/` are generated locally by the pipeline. They will not appear in a fresh clone, except for `.gitkeep` files.
-
-## Directory Purposes
-
-| Directory | Purpose |
-|---|---|
-| `R/` | Reusable functions for downloading, processing and validating data |
-| `scripts/` | Executable scripts for each pipeline step |
-| `config/` | Configuration parameters and paths |
-| `data/raw/` | Downloaded ENCODE experimental data |
-| `data/reference/` | Reference genome, motif and provenance |
-| `data/processed/` | Prepared positive and negative DNA sequences |
-| `data/splits/` | Chromosome-based training and testing datasets |
-| `tests/` | Automated tests for data processing |
-| `docs/` | Setup instructions and workflow documentation |
-| `renv/` | Reproducible R package environment |
+- data/ contains pinned input metadata and the prepared-data archive. Raw, reference, processed and split files are generated or extracted locally.
+- config/ and renv.lock define the common analysis settings and R dependencies.
+- R/ contains the shared model, CV, scoring, audit and plotting code. R/frozen_source/ preserves historical source records.
+- scripts/01–16 are ordered analysis entry points. scripts/run_analysis.R creates a fresh named run and executes the stages. scripts/render_workflow.R renders the documentation diagram.
+- results/final_results/ is the publication collection for both experiments. figures/ contains main/, training_cv/, low_data/ and chromosome_checks/. tables/ contains the shared performance table, per-draw low-data results, full-data fits and the original-versus-retuned comparison.
+- results/runs/reference/ contains the verified analysis inputs, intermediate results and provenance for rebuilding the publication collection. Each new run uses its own sibling folder.
+  - preprocessing/ contains split and sequence QC.
+  - cv/low_data/ and cv/full_data/ contain training-only fold metrics and settings. The draw-specific low-data freeze also keeps a verified CV snapshot and its selections in low_data/.
+  - low_data/ and full_data/ contain the experiment-specific metrics. Fresh runs also generate model bundles and predictions.
+  - comparisons/ contains the historical full-data comparison and fixed motif baseline.
+  - provenance/ contains source and run records. Fresh runs also retain diagnostic_models/ and detailed low_data/validation_checks outputs for inspection.
+- results/history/full_training_original/ preserves Myla's original full-training figure, scores and metrics. results/comparison/ and results/final_evaluation/ preserve the original low-data outputs and manifests.
+- tests/ contains the project's input and data-processing checks.

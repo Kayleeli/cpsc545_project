@@ -1,0 +1,7 @@
+sequence_id  chromosome    cv_group       group     pair_id 
+          0           0           0           0           0 
+shared sequences including reverse complements 0
+ordered historical positive ids verified 35763
+historical train md5 8bd58e2af0783460c6cf639f65f9a96d
+             data/splits/train.rds               data/splits/test.rds 
+"e853c113d669132666ea4c4451617fd4" "0d164b162de4b31c5711efc14a155115" 

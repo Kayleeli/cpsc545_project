@@ -1,5 +1,5 @@
 
-# Calculate the combined PWM-Markov log-likelihood ratio
+# calculate the combined pwm-markov log-likelihood ratio
 score_combined <- function(sequence, pwm, background,
                            initial_probs, transition_probs,
                            lambda = 0.5) {
@@ -24,11 +24,11 @@ score_combined <- function(sequence, pwm, background,
     if (lambda == 1) return(pwm_score)
     if (lambda == 0) return(markov_score)
 
-    # Weighted log-likelihood ratios
+    # weighted log-likelihood ratios
     pwm_component <- log(lambda) + pwm_score
     markov_component <- log1p(-lambda) + markov_score
 
-    # Numerically stable log-sum-exp
+    # numerically stable log-sum-exp
     max_score <- max(pwm_component, markov_component)
     if (is.infinite(max_score)) return(max_score)
 
@@ -40,7 +40,7 @@ score_combined <- function(sequence, pwm, background,
     return(combined_score)
 }
 
-# Scan a sequence using the combined PWM-Markov model
+# scan a sequence using the combined pwm-markov model
 scan_combined <- function(sequence, pwm, background,
                           initial_probs, transition_probs,
                           lambda = 0.5) {

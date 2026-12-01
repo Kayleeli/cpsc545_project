@@ -1,0 +1,4 @@
+"model","parameter","AUPRC"
+"BayesianDinucleotide",100,0.950780784716613
+"BayesianPWM",1000,0.94867370275219
+"Combined",0.5,0.952569359543282

@@ -1,3 +1,5 @@
+# encode all candidate motif positions on both strands as integer rows
+# store forward candidates first, followed by their reverse complements
 fast_candidates <- function(sequences, width) {
   if (!length(sequences) || anyNA(sequences) || any(!grepl("^[ACGT]+$", sequences)) ||
       length(unique(nchar(sequences))) != 1L || nchar(sequences[1L]) < width) {
@@ -10,9 +12,11 @@ fast_candidates <- function(sequences, width) {
   forward <- vapply(seq_len(width), function(i) {
     as.vector(t(codes[, offsets + i - 1L, drop = FALSE]))
   }, integer(nrow(codes) * length(offsets)))
+  dim(forward) <- c(nrow(codes) * length(offsets), width)
   rbind(forward, 5L - forward[, rev(seq_len(width)), drop = FALSE])
 }
 
+# score encoded candidates with pwm log odds against the background
 fast_pwm_scores <- function(codes, pwm, background) {
   bases <- c("A", "C", "G", "T")
   log_odds <- log(sweep(pwm[, bases, drop = FALSE], 2L, background[bases], "/"))
@@ -20,6 +24,7 @@ fast_pwm_scores <- function(codes, pwm, background) {
   rowSums(matrix(values, nrow(codes), nrow(pwm)))
 }
 
+# score the first base and conditional transitions against the background
 fast_markov_scores <- function(codes, initial_probs, transition_probs, background) {
   bases <- c("A", "C", "G", "T")
   transitions <- transition_probs[, bases, bases, drop = FALSE]
@@ -31,6 +36,8 @@ fast_markov_scores <- function(codes, initial_probs, transition_probs, backgroun
   unname(initial[codes[, 1L]]) + rowSums(values)
 }
 
+# mix model likelihoods using a stable log sum
+# lambda is the pwm weight and one minus lambda is the markov weight
 fast_mixture_scores <- function(pwm_scores, markov_scores, lambda) {
   if (lambda == 0) return(markov_scores)
   if (lambda == 1) return(pwm_scores)
@@ -44,6 +51,8 @@ fast_mixture_scores <- function(pwm_scores, markov_scores, lambda) {
   scores
 }
 
+# reuse encoded candidates for pwm, markov and mixture scoring
+# return the best score over both strands and all positions per window
 fast_model_scores <- function(sequences, pwm, background, initial_probs, transition_probs,
   lambda_values = c(0, 0.25, 0.5, 0.75, 1), batch = 128L) {
   lambda_values <- unlist(lambda_values, use.names = FALSE)
@@ -58,6 +67,7 @@ fast_model_scores <- function(sequences, pwm, background, initial_probs, transit
     codes <- fast_candidates(windows, nrow(pwm))
     offsets <- nchar(windows[1L]) - nrow(pwm) + 1L
     n <- length(ids) * offsets
+    # take the best strand score at each position, then the best position per window
     reduce <- function(scores) {
       apply(matrix(pmax(scores[seq_len(n)], scores[n + seq_len(n)]), nrow = offsets), 2L, max)
     }
@@ -74,6 +84,8 @@ fast_model_scores <- function(sequences, pwm, background, initial_probs, transit
   output
 }
 
+# align positive windows to the fixed reference motif in batches
+# keep the original leftmost position and forward strand tie preference
 fast_align_motifs <- function(data, pwm, background, batch = 128L) {
   if (!nrow(data) || any(data$label != "positive") || !whole(batch, 1L)) {
     stop("Fast alignment requires positive training rows and a positive batch size.")
@@ -99,12 +111,15 @@ fast_align_motifs <- function(data, pwm, background, batch = 128L) {
   data
 }
 
+# give identical sequences and reverse complements the same group id
 fast_sequence_groups <- function(data) {
   reverse <- as.character(Biostrings::reverseComplement(Biostrings::DNAStringSet(data$sequence)))
   canonical <- pmin(data$sequence, reverse)
   setNames(match(canonical, unique(canonical)), data$sequence_id)
 }
 
+# reject overlap between training and validation ids, pairs and groups
+# also reject shared sequences, including reverse complements
 validate_fast_fold <- function(training, validation, sequence_groups = NULL) {
   require_training(training)
   require_training(validation)
@@ -124,6 +139,8 @@ validate_fast_fold <- function(training, validation, sequence_groups = NULL) {
   invisible(TRUE)
 }
 
+# fit empirical models using only this fold's positive training motifs
+# look up their cached alignments by sequence id
 fit_fast_models <- function(training, aligned, cfg) {
   require_training(training)
   ids <- training$sequence_id[training$label == "positive"]
@@ -137,6 +154,8 @@ fit_fast_models <- function(training, aligned, cfg) {
     transitions = estimate_transition_probs(count_dinucleotide_transitions(instances), cfg$dinucleotide_pseudocount))
 }
 
+# compare empirical models using grouped cv within the training set
+# reuse fixed reference alignments and keep the final test set separate
 run_fast_comparison <- function(cfg, output_dir = file.path(cfg$paths$comparison, "fast"),
   families = c("baseline", "combined")) {
   if (!length(families) || any(!families %in% c("baseline", "combined"))) {
@@ -189,6 +208,7 @@ run_fast_comparison <- function(cfg, output_dir = file.path(cfg$paths$comparison
   results <- do.call(rbind, records)
   baseline <- results[results$model != "Combined", setdiff(names(results), "lambda")]
   combined <- results[results$model == "Combined", ]
+  # summarize fold metrics for each sample size and model setting
   summarize <- function(data, fields) {
     groups <- unique(data[fields])
     do.call(rbind, lapply(seq_len(nrow(groups)), function(i) {

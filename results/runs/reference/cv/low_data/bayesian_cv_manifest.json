@@ -1,0 +1,113 @@
+{
+  "stage": "training_cv_only",
+  "config": {
+    "encode": {
+      "experiment": "ENCSR000DWE",
+      "peak_file": "ENCFF843VHC",
+      "md5": "58222b6f11836bebf802919942dd9933",
+      "bytes": 702428
+    },
+    "genome": {
+      "assembly": "GRCh38",
+      "fasta": "data/reference/hg38.fa",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.fa.gz",
+      "archive_md5": "1c9dcaddfa41027f17cd8f7a82c7293b",
+      "md5": {}
+    },
+    "jaspar": {
+      "motif_id": "MA0139.1",
+      "md5": "6a3646a4117f2e86bac009175bf8ed55",
+      "url": "https://jaspar.elixir.no/api/v1/matrix/MA0139.1.jaspar"
+    },
+    "seed": 2026,
+    "positive": {
+      "method": "summit_midpoint_fallback",
+      "window_length": 101
+    },
+    "negative": {
+      "strategy": "same_chromosome_gc_grid",
+      "gc_tolerance": 0.05,
+      "candidates_per_positive": 40
+    },
+    "motif_length": 19,
+    "pwm_pseudocount": 1,
+    "dinucleotide_pseudocount": 0.5,
+    "background": {
+      "A": 0.25,
+      "C": 0.25,
+      "G": 0.25,
+      "T": 0.25
+    },
+    "mixture_weights": 0.5,
+    "shrinkage_kappa": [
+      0,
+      0.1,
+      0.5,
+      1,
+      2,
+      5,
+      10,
+      20,
+      50,
+      100,
+      500,
+      1000
+    ],
+    "split": {
+      "train": 0.8,
+      "test": 0.2
+    },
+    "evaluation": {
+      "sizes": [50, 100, 250, 500, 1000],
+      "repetitions": 20,
+      "folds": 5,
+      "lambda": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "batch": 128,
+      "collation": "English_Canada.utf8"
+    },
+    "paths": {
+      "raw": "data/raw",
+      "reference": "data/reference",
+      "processed": "data/processed",
+      "splits": "data/splits",
+      "models": "results/models",
+      "evaluation": "results/metrics",
+      "figures": "results/figures",
+      "tables": "results/tables",
+      "comparison": "results/comparison"
+    }
+  },
+  "path_representation": "repository-relative layout; external run locations omitted",
+  "train_md5": "e853c113d669132666ea4c4451617fd4",
+  "prior_md5": "6a3646a4117f2e86bac009175bf8ed55",
+  "kappa_grid": [0, 0.1, 0.5, 1, 2, 5, 10, 20, 50, 100, 500, 1000],
+  "collation": "English_Canada.utf8",
+  "seed_formula": "seed + sample_size * 1000 + repetition; fold seed adds 100000",
+  "model_definition": "posterior means with existing symmetric smoothing plus kappa times normalized jaspar probabilities",
+  "code_md5": {
+    "R/bayesian_cv.R": "c4fd6952d7dfb7646fb6c631dbe5dd80",
+    "R/bayesian_models.R": "f8c7db7e3d36740f562cbab9d4bbe9de",
+    "R/combined_model.R": "b73be98d8d250575180b153a6967e7c7",
+    "R/cross_validation.R": "1e3fbd051fa920cbdd27050319efed75",
+    "R/data_acquisition.R": "246e7efefef3d371166b6c364e63e678",
+    "R/data_processing.R": "59719849bd3638f1aadb178f330e3f93",
+    "R/dinucleotide_model.R": "70a8a8e19693672cf71e404703ceb223",
+    "R/fast_evaluation.R": "08723fd74ec87049ca5b911ee0aa0d34",
+    "R/final_evaluation.R": "4e99be0a619766183b86e58886b4292c",
+    "R/genome_validation.R": "e0a088ecc4c08af0d0ebfb4d98212f81",
+    "R/model_evaluation.R": "03e4d4d9ea5fb83ae8a12fc196c5151b",
+    "R/model_selection.R": "ae7d741b691e9593da2222f35f128238",
+    "R/pwm_model.R": "94d5ad539f62c292fc5a499992c95c5e",
+    "R/sequence_utils.R": "12070473ff0ecd2774fefa5ed7a578ec"
+  },
+  "git_commit": "016675fc4aca7cdf611bb3054d9d92a78546deca",
+  "elapsed_seconds": 472.24,
+  "r_version": "R version 4.5.0 (2025-04-11 ucrt)",
+  "metric_package": "PRROC 1.4"
+}

@@ -1,5 +1,5 @@
 
-# Count nucleotide transitions at each motif position
+# count nucleotide transitions at each motif position
 count_dinucleotide_transitions <- function(sequences) {
     if (!length(sequences) || anyNA(sequences) ||
         any(nchar(sequences) != nchar(sequences[1])) || nchar(sequences[1]) < 2L) {
@@ -36,7 +36,7 @@ count_dinucleotide_transitions <- function(sequences) {
     return(counts)
 }
 
-# Estimate position-specific conditional dinucleotide probabilities
+# estimate position-specific conditional dinucleotide probabilities
 estimate_transition_probs <- function(counts, pseudocount = 0.5) {
     if (length(pseudocount) != 1L || !is.finite(pseudocount) || pseudocount < 0) {
         stop("Pseudocount must be a non-negative finite number.")
@@ -58,7 +58,7 @@ estimate_transition_probs <- function(counts, pseudocount = 0.5) {
     return(probabilities)
 }
 
-# Calculate background probabilities for all 16 dinucleotides
+# calculate background probabilities for all 16 dinucleotides
 calculate_background_dinuc <- function(background) {
 
     bases <- c("A", "C", "G", "T")
@@ -82,7 +82,7 @@ calculate_background_dinuc <- function(background) {
     return(background_probs)
 }
 
-# Estimate probabilities of the first nucleotide in a motif
+# estimate probabilities of the first nucleotide in a motif
 estimate_initial_probs <- function(sequences, pseudocount = 0.5) {
 
     bases <- c("A", "C", "G", "T")
@@ -99,7 +99,7 @@ estimate_initial_probs <- function(sequences, pseudocount = 0.5) {
     return(probabilities)
 }
 
-# Score a sequence using the Markov model
+# score a sequence using the markov model
 score_markov <- function(sequence, initial_probs,
                          transition_probs, background) {
 
@@ -112,12 +112,12 @@ score_markov <- function(sequence, initial_probs,
 
     bases <- strsplit(sequence, NULL)[[1]]
 
-    # Calculate probability of the first nucleotide
+    # calculate probability of the first nucleotide
     initial_score <- log(
         unname(initial_probs[bases[1]]) / unname(background[bases[1]])
     )
 
-    # Calculate conditional transition scores
+    # calculate conditional transition scores
     transition_scores <- numeric(dim(transition_probs)[1])
 
     for (i in seq_len(dim(transition_probs)[1])) {
@@ -139,7 +139,7 @@ score_markov <- function(sequence, initial_probs,
     return(initial_score + sum(transition_scores))
 }
 
-# Scan a sequence using the Markov model
+# scan a sequence using the markov model
 scan_markov <- function(sequence, initial_probs,
                         transition_probs, background) {
 

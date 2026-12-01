@@ -1,0 +1,110 @@
+{
+  "stage": "all_models_frozen_before_test_access",
+  "protocol": {
+    "primary_metric": "mean fold AUPRC",
+    "tie_tolerance": 1e-12,
+    "tie_rule": "smallest parameter within tolerance of the best mean AUPRC",
+    "selection_unit": "one training sample size and repetition",
+    "refit_unit": "all positives in the same training subsample",
+    "test_policy": "score the same reserved test set only after every model is frozen",
+    "sizes": [50, 100, 250, 500, 1000],
+    "repetitions": 20,
+    "folds": 5,
+    "kappa_grid": [0, 0.1, 0.5, 1, 2, 5, 10, 20, 50, 100, 500, 1000],
+    "lambda_grid": [0, 0.25, 0.5, 0.75, 1],
+    "collation": "English_Canada.utf8"
+  },
+  "config": {
+    "encode": {
+      "experiment": "ENCSR000DWE",
+      "peak_file": "ENCFF843VHC",
+      "md5": "58222b6f11836bebf802919942dd9933",
+      "bytes": 702428
+    },
+    "genome": {
+      "assembly": "GRCh38",
+      "fasta": "data/reference/hg38.fa",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.fa.gz",
+      "archive_md5": "1c9dcaddfa41027f17cd8f7a82c7293b",
+      "md5": {}
+    },
+    "jaspar": {
+      "motif_id": "MA0139.1",
+      "md5": "6a3646a4117f2e86bac009175bf8ed55",
+      "url": "https://jaspar.elixir.no/api/v1/matrix/MA0139.1.jaspar"
+    },
+    "seed": 2026,
+    "positive": {
+      "method": "summit_midpoint_fallback",
+      "window_length": 101
+    },
+    "negative": {
+      "strategy": "same_chromosome_gc_grid",
+      "gc_tolerance": 0.05,
+      "candidates_per_positive": 40
+    },
+    "motif_length": 19,
+    "pwm_pseudocount": 1,
+    "dinucleotide_pseudocount": 0.5,
+    "background": {
+      "A": 0.25,
+      "C": 0.25,
+      "G": 0.25,
+      "T": 0.25
+    },
+    "mixture_weights": 0.5,
+    "shrinkage_kappa": [
+      0,
+      0.1,
+      0.5,
+      1,
+      2,
+      5,
+      10,
+      20,
+      50,
+      100,
+      500,
+      1000
+    ],
+    "split": {
+      "train": 0.8,
+      "test": 0.2
+    },
+    "evaluation": {
+      "sizes": [50, 100, 250, 500, 1000],
+      "repetitions": 20,
+      "folds": 5,
+      "lambda": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "batch": 128,
+      "collation": "English_Canada.utf8"
+    },
+    "paths": {
+      "raw": "data/raw",
+      "reference": "data/reference",
+      "processed": "data/processed",
+      "splits": "data/splits",
+      "models": "results/models",
+      "evaluation": "results/metrics",
+      "figures": "results/figures",
+      "tables": "results/tables",
+      "comparison": "results/comparison"
+    }
+  },
+  "inputs": ["e853c113d669132666ea4c4451617fd4", "6a3646a4117f2e86bac009175bf8ed55"],
+  "code": ["79ad0a259e594ab45e34410c004360dd", "9ac67c856992c80f41600f61a08fd224", "e6b66f9a43ef55dd25b814ae8c9fdd78", "f3b328df1747484f709354e70238fc8e", "457b0fee106c47865c4c3a1878463625", "b822854bd5e6918661212450e8978c7b", "c9666bb7acc679114585014b68127840", "364f392e3a97d105b9794b5a8df3a506", "4e99be0a619766183b86e58886b4292c", "d777f926de73e55956ddb2b410d55040", "e98a272b6c8c278eba252ae822731910", "ae7d741b691e9593da2222f35f128238", "1aabc938aa567432d88409e9f20fb768", "d8b97423689a6e0cf9ba292dd79d17a9", "8956335a2d6b90200b0c93ae65b9c4a6", "a32a63b8cb91df0895a0a436b7f65367", "fb5bb9933a312942a9c8bec8d3e531e8"],
+  "artifacts": ["48406e726a479e0f21234237eba257e9", "e3a3906944631f1423213b08b69863f5", "6073665ee1db91b3e193577ed65f5c0b", "e03295d5cde2f04f27f25b2973e99341", "7b91cfdd0bb6a2376552d1e9d17a79fd", "596014de2661c3cfe9c2bab02c47ac9d", "97d2c1ccfc96ad00d4ad40c94cd73537", "bf74a541132db759b0f7fc848a0c6667", "98ae68fd096b1783b2a90d8243319735", "c25c51f4f4be215b8a982f6f642c0a64", "4e9cbbac19ce87e6b3a202c848e85a20", "23eddd447d6fc87918dd27a349b479dc", "5a2a7e33fde925b1e84a1ba375e88198", "a2f7ce6fdd615ee624b251c5fe24143f", "47dff2d5eeec4bb2b4934dd2b5dff1cd", "05008c21f9f7e1be74d2b6d8a1e42200", "fd2b25a6a7710d5b3de18b7a104d7538", "bec6d2fd6c9a6c2c3f31e34f98b68061", "924a31161e20d440138eb53ef32cb502", "78f8f8d857d8406da5f3c64d0fac077b", "f5097724bd3ffcf0495c17bfd5aba37a", "ed9503898857664a6675c1a008f9c58e", "67516e10e5ac5711946f51699b3a9e3f", "1e7426ff277f9e20def3f18869f22840", "03b1afd927cbd888543a776fdb52682e", "5152802a28511ea8732a52ed032e3db1", "797a94b1ebf3d2b57b3d097cb6018420", "20dbb0dc594f9bc1a5fad718bb656425", "039eae566a436f9c5f805098876bd2e0", "99bb5ec1c90377050a44bc99a230d767", "55efbec9b4a996bb4de036535f8b0f42", "62ccd4769a5b3106af585a0b9658eda9", "a86c3cb588ea5cee8ba4a38e5fc6a34d", "8693143a87c8b7f7a89c6ce2057afdf7", "475b0c3ea5baf29991e0742c40839b76", "7f7ed8eb8ab46aedb8a6593bbc8a963f", "1d38e7bfbf94355acc01073dede48d27", "d539a38e8d323115c849d9274a00342f", "16198f43376e7ea9839e29f25c1b2d96", "4694219b12de51c3cf95391fefd63caa", "1b2f55c770e6bb29f933a78ad4a240d1", "6dbcf82b8c16dcc0a1f9df6d0e464f03", "96c97676be5aaadc2e7db8aa3b27e99f", "d2c476963937ab94bf2d8c596ca4e6d2", "55151d223bed61f72fa5551cb1fbd9d6", "ed52f04e84bfbd44be1be4cdcf32d8d4", "be718510d2c3189e5d636e523dd9d9ab", "f8305acd2399fc8a543104d6cca935bf", "a58cca3919ae62851f6494451b9cd094", "65e5864bda0ac004c4b8213b2edd5417", "bab8d2a3ba288fa0ddd036ae8286988f", "d74e644b91fa240a92e7c4f1dbc5e0e5", "7dc5200e946c09fcaa99c71f4d4e6b97", "6287fe2e5d17b7783c9edbbea9dae1e8", "58469444c353b943ab945244094bebd2", "0c94421a624b9a910a0b8e97fadbb550", "666ff746b56cfd8958306f17986d94b9", "a018a4e636bdffdbac79d1944cc111fc", "5de12a0d88efbd4400a1eb3c570b52a4", "dfca07de3c2f38a4e0d6c5cbbc76d43f", "a719cc639725bcb6e5856effb8274d11", "27da3c033e57aaa87333d288ece4c809", "ef94c2fb5f52b2b15a01c58a1f84b6c7", "55ca858a5ae2afe983846d1f458d4fb3", "ce8d5bd6e8fab2bdff7b60db2621683d", "7166f93fb954e84a72b060440653f5e6", "6b3c9f2df533a021b6d44810fa6cad7a", "fa6969646c0fa9d3f360ae833ecc495e", "962dbfbd36eeb0486c4804f6ef1efeb4", "af66ce83641bd7619367951fb365f078", "be478bf99b39f44c05a150ba7aa514a1", "8727869f2e77f536f20b2cd014c126fd", "45d313b6c79faf53f6973afe511dbf87", "19fa47f7f0fbd5736368466cc76c7431", "d740d5e08d6a22ebce103772eee108d1", "94019a7a515659355ea371fb51dc89e9", "677fbae07c22194c6f820ee4ca04c957", "41198d5bf253a9cf8403973dd67f8edb", "f9b336d228dfadc5d2f1b02ad2313e52", "892cbfd29efef386c2b3d730224e2f0e", "23d3692ae6db8cc4c98a100869e80361", "eb68e10bf7f4ecbf2e3ef7c16c255d1f", "e04419ac325324a0c8656afc1bb098cd", "016f02037a9e1f60969232afbf71d427", "97a9b9ad029aca0876b409e5257c79db", "e6515b2156ce303fda0bbb80f933055d", "d6845209c9dfe42d2101b108eeb8d996", "21a911d8e9d31c402d58f0d84e5f8308", "6e54d24dc3d58cfecfc1e8a41a9fa8d1", "a93ba38415656da1f4313cd471301e0e", "397faddc577c9c09efe834ca6b14e444", "8830c9e960163535f6f4391758d3c187", "c12d60ac10e4df919345fe1309afa85a", "17d486a99a0a00dd1732e4ef818f49ad", "32d32b7744d22de736e78e83121bf0f2", "44c5f50287756ad6cb337b46e368845f", "dd42978cafe96c9a19d40bea6c875375", "7e75493dc177ccb451db8cb89aab0bdf", "07b6b3da78d25726987df6aa1b25cae9", "ae41b6689d39f9f32434ba3ea6a2a940", "9d0ee3439ead50d357f04b242d60842c", "66078dcd9ba8eef868d9df7f2242ea72", "4c6773e4ef99c07876a0eb2958b7f0df", "4e816e2b2257b84048d3ae245045cc0c", "65174e1a6d6c9800566e48271045bc17", "0d0f812f1768defa88a5c039c7548048", "0db655f15d0a3e3661cdeb752a6b0c0b", "d4db4e5ac0cce7f11ad413db1e81a5cf", "42f33669392371118199c27c9072c54a", "c90ef4ca71dfb37823560c9476187a78", "b4352a0d7f59b7739964f4ef0abd0d27", "f8a9891b0b7d26aa474dc4c0250f191b", "47e3243c5aa4e80f8ab5e747c193a081"],
+  "model_files": ["frozen_models/size_50_rep_01.rds", "frozen_models/size_50_rep_02.rds", "frozen_models/size_50_rep_03.rds", "frozen_models/size_50_rep_04.rds", "frozen_models/size_50_rep_05.rds", "frozen_models/size_50_rep_06.rds", "frozen_models/size_50_rep_07.rds", "frozen_models/size_50_rep_08.rds", "frozen_models/size_50_rep_09.rds", "frozen_models/size_50_rep_10.rds", "frozen_models/size_50_rep_11.rds", "frozen_models/size_50_rep_12.rds", "frozen_models/size_50_rep_13.rds", "frozen_models/size_50_rep_14.rds", "frozen_models/size_50_rep_15.rds", "frozen_models/size_50_rep_16.rds", "frozen_models/size_50_rep_17.rds", "frozen_models/size_50_rep_18.rds", "frozen_models/size_50_rep_19.rds", "frozen_models/size_50_rep_20.rds", "frozen_models/size_100_rep_01.rds", "frozen_models/size_100_rep_02.rds", "frozen_models/size_100_rep_03.rds", "frozen_models/size_100_rep_04.rds", "frozen_models/size_100_rep_05.rds", "frozen_models/size_100_rep_06.rds", "frozen_models/size_100_rep_07.rds", "frozen_models/size_100_rep_08.rds", "frozen_models/size_100_rep_09.rds", "frozen_models/size_100_rep_10.rds", "frozen_models/size_100_rep_11.rds", "frozen_models/size_100_rep_12.rds", "frozen_models/size_100_rep_13.rds", "frozen_models/size_100_rep_14.rds", "frozen_models/size_100_rep_15.rds", "frozen_models/size_100_rep_16.rds", "frozen_models/size_100_rep_17.rds", "frozen_models/size_100_rep_18.rds", "frozen_models/size_100_rep_19.rds", "frozen_models/size_100_rep_20.rds", "frozen_models/size_250_rep_01.rds", "frozen_models/size_250_rep_02.rds", "frozen_models/size_250_rep_03.rds", "frozen_models/size_250_rep_04.rds", "frozen_models/size_250_rep_05.rds", "frozen_models/size_250_rep_06.rds", "frozen_models/size_250_rep_07.rds", "frozen_models/size_250_rep_08.rds", "frozen_models/size_250_rep_09.rds", "frozen_models/size_250_rep_10.rds", "frozen_models/size_250_rep_11.rds", "frozen_models/size_250_rep_12.rds", "frozen_models/size_250_rep_13.rds", "frozen_models/size_250_rep_14.rds", "frozen_models/size_250_rep_15.rds", "frozen_models/size_250_rep_16.rds", "frozen_models/size_250_rep_17.rds", "frozen_models/size_250_rep_18.rds", "frozen_models/size_250_rep_19.rds", "frozen_models/size_250_rep_20.rds", "frozen_models/size_500_rep_01.rds", "frozen_models/size_500_rep_02.rds", "frozen_models/size_500_rep_03.rds", "frozen_models/size_500_rep_04.rds", "frozen_models/size_500_rep_05.rds", "frozen_models/size_500_rep_06.rds", "frozen_models/size_500_rep_07.rds", "frozen_models/size_500_rep_08.rds", "frozen_models/size_500_rep_09.rds", "frozen_models/size_500_rep_10.rds", "frozen_models/size_500_rep_11.rds", "frozen_models/size_500_rep_12.rds", "frozen_models/size_500_rep_13.rds", "frozen_models/size_500_rep_14.rds", "frozen_models/size_500_rep_15.rds", "frozen_models/size_500_rep_16.rds", "frozen_models/size_500_rep_17.rds", "frozen_models/size_500_rep_18.rds", "frozen_models/size_500_rep_19.rds", "frozen_models/size_500_rep_20.rds", "frozen_models/size_1000_rep_01.rds", "frozen_models/size_1000_rep_02.rds", "frozen_models/size_1000_rep_03.rds", "frozen_models/size_1000_rep_04.rds", "frozen_models/size_1000_rep_05.rds", "frozen_models/size_1000_rep_06.rds", "frozen_models/size_1000_rep_07.rds", "frozen_models/size_1000_rep_08.rds", "frozen_models/size_1000_rep_09.rds", "frozen_models/size_1000_rep_10.rds", "frozen_models/size_1000_rep_11.rds", "frozen_models/size_1000_rep_12.rds", "frozen_models/size_1000_rep_13.rds", "frozen_models/size_1000_rep_14.rds", "frozen_models/size_1000_rep_15.rds", "frozen_models/size_1000_rep_16.rds", "frozen_models/size_1000_rep_17.rds", "frozen_models/size_1000_rep_18.rds", "frozen_models/size_1000_rep_19.rds", "frozen_models/size_1000_rep_20.rds"],
+  "git_commit": "016675fc4aca7cdf611bb3054d9d92a78546deca",
+  "frozen_at_utc": "2026-11-24 22:34:01 UTC",
+  "elapsed_seconds": 701.97,
+  "r_version": "R version 4.5.0 (2025-04-11 ucrt)",
+  "metric_package": "PRROC 1.4",
+  "collation": "English_Canada.utf8"
+}

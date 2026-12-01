@@ -1,71 +1,20 @@
-# Scientific workflow
-
-This diagram shows the intended workflow. The Bayesian models, parameter selection and refitting, and final evaluation are planned stages.
-
 ```mermaid
 flowchart TB
-    subgraph A["1. Input data"]
-        inputs["ENCODE K562 peaks<br/>GRCh38 reference<br/>Fixed JASPAR CTCF motif"]
-    end
-
-    subgraph B["2. Sequence preparation"]
-        prep["Positive windows<br/>GC-matched negatives"]
-        qc["Quality control<br/>Overlap grouping<br/>Duplicate checks"]
-        split["Chromosome-based train/test split"]
-        prep --> qc --> split
-    end
-
-    subgraph C["3. Training and CV — training data only"]
-        train["Training chromosomes<br/>Shared subsamples for all models"]
-        align["Align positives using fixed JASPAR motif"]
-
-        subgraph M["Five-model comparison"]
-            pwm["PWM<br/>Independent base probabilities"]
-            dinuc["Dinucleotide<br/>Adjacent-base dependencies"]
-            mix["Probability mixture<br/>Combines PWM and dinucleotide"]
-            bpwm["Bayesian PWM<br/>Base probabilities shrunk toward JASPAR"]
-            bdinuc["Bayesian dinucleotide<br/>Transitions shrunk toward JASPAR"]
-        end
-
-        cv["Grouped 5-fold CV<br/>Fit on fold-training data<br/>Score on validation data"]
-        freeze["Select settings using CV<br/>Refit on the training subsample<br/>Freeze models"]
-
-        train --> align --> M --> cv --> freeze
-    end
-
-    subgraph T["Separate test set"]
-        test["Reserved test chromosomes<br/>No shared regions<br/>No duplicate windows across train and test<br/>Not used for fitting<br/>Not used for parameter selection"]
-    end
-
-    subgraph D["4. Final evaluation"]
-        evaluate["Frozen models<br/>Reserved test windows<br/>Scan both DNA strands<br/>Calculate AUROC and AUPRC"]
-    end
-
-    subgraph E["5. Results"]
-        compare["Compare models across training sizes"]
-        report["Figures<br/>Tables"]
-        compare --> report
-    end
-
-    inputs --> prep
-    split --> train
-    split --> test
-    freeze --> evaluate
-    test --> evaluate
-    evaluate --> compare
-
-    classDef input fill:#f7f1e5,stroke:#A3844D,color:#231b18
-    classDef prep fill:#f1ede9,stroke:#675243,color:#231b18
-    classDef model fill:#faeee5,stroke:#A85017,color:#231b18
-    classDef evaluation fill:#eff0f6,stroke:#838BAA,color:#231b18
-    classDef holdout fill:#eaf3ed,stroke:#47765A,color:#231b18
-    classDef output fill:#f6ebe7,stroke:#722710,color:#231b18
-
-    class inputs input
-    class prep,qc,split,train,align prep
-    class pwm,dinuc,mix,bpwm,bdinuc model
-    class cv,freeze,evaluate evaluation
-    class test holdout
-    class compare,report output
-
+  subgraph prep["1–3 · Shared inputs and sequence preparation"]
+    data["K562 peaks · GRCh38 · fixed JASPAR CTCF motif"] --> split["Matched windows · QC · chromosome split"]
+  end
+  subgraph train["4–12 · Training chromosomes only"]
+    low["Low data: 50–1,000 positives<br/>20 draws per size"] --> lf["Grouped CV within each draw<br/>Select, refit and freeze five models"]
+    full["Full data: 35,763 positives<br/>One training set"] --> ff["Duplicate-aware grouped CV<br/>Select, refit and freeze five models"]
+  end
+  split --> low
+  split --> full
+  split -.-> hold["Reserved test chromosomes"]
+  subgraph score["13–14 · Evaluation"]
+    test["Score frozen models on both strands<br/>Check predictions · AUPRC and AUROC"]
+  end
+  lf --> test
+  ff --> test
+  hold -.-> test
+  test --> report["15–16 · Main results<br/>Low-data curves and full-data estimates"]
 ```

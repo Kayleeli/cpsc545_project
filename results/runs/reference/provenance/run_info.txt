@@ -1,0 +1,31 @@
+fold seed 35865027
+             data/splits/train.rds     data/reference/MA0139.1.jaspar 
+"e853c113d669132666ea4c4451617fd4" "6a3646a4117f2e86bac009175bf8ed55" 
+R version 4.5.0 (2025-04-11 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26200)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] LC_COLLATE=English_Canada.utf8 LC_CTYPE=C                    
+[3] LC_MONETARY=C                  LC_NUMERIC=C                  
+[5] LC_TIME=C                     
+system code page: 65001
+
+time zone: America/Whitehorse
+tzcode source: internal
+
+attached base packages:
+[1] stats4    stats     graphics  grDevices utils     datasets  methods  
+[8] base     
+
+other attached packages:
+ [1] Biostrings_2.78.0   Seqinfo_1.0.0       XVector_0.50.0     
+ [4] IRanges_2.44.0      S4Vectors_0.48.1    BiocGenerics_0.56.0
+ [7] generics_0.1.4      PRROC_1.4           rlang_1.3.0        
+[10] yaml_2.3.12        
+
+loaded via a namespace (and not attached):
+[1] compiler_4.5.0 cli_3.6.6      tools_4.5.0    crayon_1.5.3  

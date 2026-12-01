@@ -34,6 +34,7 @@ evaluation:
   folds: 5
   lambda: [0, 0.25, 0.5, 0.75, 1]
   batch: 128
+  collation: English_Canada.utf8
 paths:
   raw: data/raw
   reference: data/reference

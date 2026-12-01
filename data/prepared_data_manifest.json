@@ -1,0 +1,66 @@
+{
+  "archive": "data/prepared_data.zip",
+  "archive_bytes": 11383146,
+  "archive_sha256": "8e3709275dd27f5258f6188c33e52cb260544a2152fa1685ae04fe9177c9695f",
+  "files": [
+    {
+      "path": "data/processed/windows.rds",
+      "bytes": 4657182,
+      "md5": "ee6bf57ed20818d4f7ad7f453e50cb52",
+      "sha256": "3f827901d909ad9d86878ec6553a051091b079ab2974406f1412ddc087e9f054"
+    },
+    {
+      "path": "data/splits/test.rds",
+      "bytes": 969732,
+      "md5": "0d164b162de4b31c5711efc14a155115",
+      "sha256": "f92772f945ce9220f0b14344b6cf3e4458ab3ff7883b6e49989d9ce86dcfdb17"
+    },
+    {
+      "path": "data/splits/train.rds",
+      "bytes": 3901958,
+      "md5": "e853c113d669132666ea4c4451617fd4",
+      "sha256": "a42d774bfb2b2d880af3c709daff151464f9ee84d270dfe01d0b83ce935e7c4a"
+    },
+    {
+      "path": "data/splits/membership.tsv",
+      "bytes": 9371279,
+      "md5": "60089048ff4786a4f788cfd486b9a6e8",
+      "sha256": "eb07f7647670190f9ad79d446cda1349bef30a35c7bf68f0ed5ec948a074a5e2"
+    },
+    {
+      "path": "data/raw/ENCFF843VHC.json",
+      "bytes": 20039,
+      "md5": "97ffcd275697dbce70e50a77470ec2dd",
+      "sha256": "fd9f16bb878be468a956b93eec80b7f5f09611ffadd7cb0983ef289549b133cc"
+    },
+    {
+      "path": "data/raw/ENCSR000DWE.json",
+      "bytes": 540740,
+      "md5": "25c1173875c02985f4c58991880d3d6e",
+      "sha256": "15fb9b528ff8c0e4f9abf97298e849995c86217cb89764eee98e571c9d1eaf9f"
+    },
+    {
+      "path": "data/raw/ENCFF843VHC.bed.gz",
+      "bytes": 702428,
+      "md5": "58222b6f11836bebf802919942dd9933",
+      "sha256": "ef3fea65000df2a09955e50723ff09fafe515c784b3ea0160d5ba0ec8f480dd3"
+    },
+    {
+      "path": "data/reference/MA0139.1.jaspar",
+      "bytes": 571,
+      "md5": "6a3646a4117f2e86bac009175bf8ed55",
+      "sha256": "620a615d5b2c106e80c2e2cb41fac72c0d516e1c186c54e61295e5752dcebd83"
+    },
+    {
+      "path": "data/reference/provenance.tsv",
+      "bytes": 1038,
+      "md5": "4557e674d611fe084661d333f7232106",
+      "sha256": "280b9373b3e8da26c2d4383a829c2857f197ee9811fb1a0da8bd15be8a3629d9"
+    }
+  ],
+  "excluded": [
+    "data/reference/hg38.fa",
+    "data/reference/hg38.fa.gz"
+  ],
+  "purpose": "prepared inputs for scripts 04-14; genome download still required to regenerate sequences in scripts 01-03"
+}

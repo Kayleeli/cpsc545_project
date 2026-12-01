@@ -1,6 +1,0 @@
-"model","parameter","AUPRC","AUROC"
-"Empirical_mixture","lambda = 0.75",0.956190539022779,0.945974443480726
-"Bayesian_Dinucleotide","kappa = 20",0.95472419461062,0.944578478599865
-"Markov","No hyperparameter",0.954701844409018,0.944550995996684
-"Bayesian_PWM","kappa = 100",0.953081321552268,0.942020307329558
-"PWM","No hyperparameter",0.95307978604688,0.942021258024979
