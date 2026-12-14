@@ -2,7 +2,7 @@
 
 - **Authors:** Myla Shakarriz and Kaylee Li  
 - **Affiliation:** University of British Columbia, Vancouver, BC, Canada  
-- **Course:** CPSC 545
+- **Course:** CPSC545
 
 ## Overview
 
